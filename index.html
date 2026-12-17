@@ -26,8 +26,8 @@
       --warn-bg: #fffbeb;
       --warn-border: #fcd34d;
       --warn-text: #92400e;
-      --th-bg: #f1f5f9;
-      --th-text: #0f172a;
+      --th-bg: #1e293b;
+      --th-text: #f8fafc;
       --zebra: #f8fafc;
       --shadow: 0 10px 30px -10px rgba(79, 70, 229, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
     }
@@ -47,7 +47,7 @@
       --warn-border: #785513;
       --warn-text: #fde68a;
       --th-bg: #0f172a;
-      --th-text: #e2e8f0;
+      --th-text: #f1f5f9;
       --zebra: #172036;
       --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
     }
@@ -212,27 +212,21 @@
       display: block;
     }
 
-    details.debug-box {
-      border: 1px dashed var(--border);
-    }
-    details.debug-box pre {
-      background: var(--card-subtle);
-      white-space: pre-wrap;
-      word-break: break-all;
-    }
-
     @media print {
-      @page { size: A4 landscape; margin: 6mm; }
-      body { background: #fff !important; color: #000 !important; }
+      @page { size: A4 landscape; margin: 8mm; }
+      body { background: #ffffff !important; color: #000000 !important; }
       .no-print { display: none !important; }
       .app-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
       .table-wrap { overflow: visible !important; max-height: none !important; border: none !important; }
-      table.report-table { font-size: 6.4pt !important; border-collapse: collapse !important; }
+      table.report-table { font-size: 6.4pt !important; border-collapse: collapse !important; width: 100% !important; }
       table.report-table th, table.report-table td {
         padding: 2.5px 3.5px !important;
-        border: 1px solid #333 !important;
-        color: #000 !important;
-        background: #fff !important;
+        border: 1px solid #333333 !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+      }
+      table.report-table th {
+        background: #e2e8f0 !important;
       }
       table.report-table tbody tr.row-summary td {
         background: #eef2ff !important;
@@ -244,7 +238,8 @@
 </head>
 <body>
   <div class="max-w-[1440px] mx-auto p-3 sm:p-5">
-    <!-- Header -->
+
+    <!-- 1. Header Atas -->
     <header class="flex flex-wrap justify-between items-center gap-3 mb-4 no-print">
       <div>
         <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight m-0"
@@ -252,7 +247,7 @@
           Report Daily Perform
         </h1>
         <p class="text-xs sm:text-sm m-0 mt-0.5" style="color:var(--muted);">
-          Dashboard laporan harian langsung dari server resmi Alfastore
+          Laporan Performa Harian Toko
         </p>
       </div>
       <div class="flex items-center gap-2.5">
@@ -267,26 +262,26 @@
       </div>
     </header>
 
-    <!-- Input Form: 3 Kolom + 1 Tombol -->
+    <!-- 2. Kartu Form Filter (4 Kolom Desktop: 1fr 1fr 1fr auto) -->
     <section class="app-card rounded-2xl p-4 sm:p-5 mb-4 no-print">
       <form id="filterForm" class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
         <div>
           <label for="storeId" class="block text-[11px] font-bold uppercase tracking-wide mb-1.5" style="color:var(--muted);">
-            Kode Toko
+            KODE TOKO
           </label>
-          <input id="storeId" type="text" placeholder="Contoh: T939" autocomplete="off" required
+          <input id="storeId" type="text" placeholder="Masukkan Kode Toko" autocomplete="off" required
                  class="app-input w-full px-3.5 py-2.5 rounded-xl text-sm uppercase font-semibold" />
         </div>
         <div>
           <label for="dateStart" class="block text-[11px] font-bold uppercase tracking-wide mb-1.5" style="color:var(--muted);">
-            Periode Awal
+            PERIODE AWAL
           </label>
           <input id="dateStart" type="date" required
                  class="app-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium" />
         </div>
         <div>
           <label for="dateEnd" class="block text-[11px] font-bold uppercase tracking-wide mb-1.5" style="color:var(--muted);">
-            Periode Akhir
+            PERIODE AKHIR
           </label>
           <input id="dateEnd" type="date" required
                  class="app-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium" />
@@ -299,12 +294,10 @@
       </form>
     </section>
 
-    <!-- Summary KPI Cards (hanya tampil jika data asli tersedia) -->
-    <section id="kpiStrip" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4"></section>
-
-    <!-- Konten Laporan -->
+    <!-- 3. Kartu Laporan Utama -->
     <section class="app-card rounded-2xl p-4 sm:p-5">
-      <!-- Toolbar -->
+
+      <!-- Toolbar Atas -->
       <div class="flex flex-wrap justify-between items-center gap-2.5 mb-3 no-print">
         <div class="tab-group inline-flex gap-1 p-1 rounded-xl">
           <button type="button" class="tab-btn active px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer" data-tab="parsed">
@@ -316,38 +309,29 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <input id="searchInput" type="search" placeholder="Cari tanggal / isi laporan..."
-                 class="app-input hidden px-3 py-1.5 rounded-xl text-xs w-48 sm:w-56" />
+          <input id="searchInput" type="search" placeholder="Cari tanggal..."
+                 class="app-input hidden px-3 py-1.5 rounded-xl text-xs w-44 sm:w-52" />
           <button type="button" id="btnCsv" class="btn-app hidden px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
             Unduh CSV
           </button>
           <button type="button" id="btnPrint" class="btn-app hidden px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
             Cetak / PDF
           </button>
-          <a id="btnOpenRaw" target="_blank" rel="noopener"
-             class="btn-app hidden px-3.5 py-2 rounded-xl text-xs font-bold no-underline inline-flex items-center">
-            Buka Tab Baru
-          </a>
         </div>
       </div>
 
-      <!-- Status / Notice Box -->
+      <!-- Area Pesan / Notifikasi -->
       <div id="statusBox" class="hidden rounded-xl px-4 py-3 text-sm mb-3"></div>
 
-      <!-- Tab: Tabel Rapi -->
+      <!-- Area Tab: Tabel Rapi -->
       <div id="panelParsed">
         <div id="parsedPlaceholder" class="text-sm text-center py-12" style="color:var(--muted);">
-          Masukkan <strong>Kode Toko</strong> dan pilih rentang periode, lalu klik <strong>Tarik Laporan</strong>.
+          Masukkan kode toko dan pilih periode tanggal, lalu klik Tarik Laporan.
         </div>
-
-        <!-- Metadata Header Laporan -->
-        <div id="reportMetaCard" class="hidden rounded-xl p-3.5 mb-3 text-xs grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 kpi-card"></div>
-
-        <!-- Tabel 22 Kolom -->
         <div id="tableWrap" class="table-wrap hidden"></div>
       </div>
 
-      <!-- Tab: Format Asli Server -->
+      <!-- Area Tab: Format Asli Server -->
       <div id="panelRaw" class="hidden">
         <div class="flex flex-wrap items-center gap-2 mb-2.5 no-print">
           <span class="text-xs font-semibold" style="color:var(--muted);">Zoom:</span>
@@ -361,35 +345,31 @@
         </div>
       </div>
 
-      <!-- Ringkasan Baris Bawah -->
-      <div id="metaBar" class="hidden flex flex-wrap gap-x-4 gap-y-1.5 text-xs mt-3" style="color:var(--muted);"></div>
+      <!-- Strip 6 Kartu KPI Ringkasan (WAJIB DI BAWAH AREA TABEL) -->
+      <div id="kpiStrip" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mt-4"></div>
 
-      <!-- Diagnostik Respons Server -->
-      <details id="debugBox" class="debug-box hidden rounded-xl p-3.5 mt-3.5 text-xs no-print">
-        <summary class="cursor-pointer font-bold select-none" style="color:var(--muted);">
-          Diagnostik Respons Server (Klik untuk cek isi mentah)
-        </summary>
-        <div id="debugMeta" class="my-2.5 leading-relaxed" style="color:var(--muted);"></div>
-        <pre id="debugRaw" class="p-3 rounded-lg overflow-auto max-h-64 text-[11px]"></pre>
-      </details>
+      <!-- Bar Info Ringkas (Paling Bawah) -->
+      <div id="metaBar" class="hidden flex flex-wrap gap-x-5 gap-y-1.5 text-xs mt-4 pt-3 border-t"
+           style="border-color:var(--border); color:var(--muted);"></div>
+
     </section>
   </div>
 
   <script>
-    const WORKER_BASE_URL = "https://dailyperform.dandobrando26.workers.dev";
-    const DEFAULT_USER_ID = "23067884";
+    const WORKER_ENDPOINT = "https://dailyperform.dandobrando26.workers.dev";
+    const TOTAL_COLS = 22;
     const $ = (id) => document.getElementById(id);
 
     let lastTableEl = null;
 
-    // Auto-uppercase Kode Toko
+    // Auto-uppercase input Kode Toko
     $("storeId").addEventListener("input", (e) => {
       const pos = e.target.selectionStart;
       e.target.value = e.target.value.toUpperCase();
       try { e.target.setSelectionRange(pos, pos); } catch (_) {}
     });
 
-    // Dark / Light Mode toggle
+    // Toggle Dark / Light Mode
     $("btnTheme").addEventListener("click", () => {
       const html = document.documentElement;
       const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
@@ -397,7 +377,7 @@
       $("btnTheme").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
     });
 
-    // Tab switching
+    // Tab switcher
     document.querySelectorAll(".tab-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
@@ -408,7 +388,7 @@
       });
     });
 
-    // Zoom untuk iframe Format Asli Server
+    // Zoom Format Asli Server
     function setZoom(mode) {
       const frame = $("rawFrame");
       const container = $("iframeContainer");
@@ -423,18 +403,15 @@
       }
     }
 
-    // Default tanggal WIB: Periode Awal = tanggal 1 bulan berjalan, Periode Akhir = kemarin
+    // Default tanggal WIB: tanggal 1 bulan berjalan s/d hari ini
     function initDefaultDates() {
       const wibNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
       const pad = (n) => String(n).padStart(2, "0");
-
-      const startYear = wibNow.getFullYear();
-      const startMonth = pad(wibNow.getMonth() + 1);
-      $("dateStart").value = `${startYear}-${startMonth}-01`;
-
-      const yesterday = new Date(wibNow);
-      yesterday.setDate(wibNow.getDate() - 1);
-      $("dateEnd").value = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
+      const y = wibNow.getFullYear();
+      const m = pad(wibNow.getMonth() + 1);
+      const d = pad(wibNow.getDate());
+      $("dateStart").value = `${y}-${m}-01`;
+      $("dateEnd").value = `${y}-${m}-${d}`;
     }
 
     function isoToDmy(iso) {
@@ -453,7 +430,7 @@
       box.className = isError
         ? "notice-error rounded-xl px-4 py-3 text-sm mb-3"
         : "notice-warn rounded-xl px-4 py-3 text-sm mb-3";
-      box.innerHTML = msg;
+      box.textContent = msg;
       box.classList.remove("hidden");
     }
 
@@ -467,7 +444,7 @@
       $("submitText").textContent = isLoading ? "Memuat..." : "Tarik Laporan";
     }
 
-    // Header resmi 22 kolom bertingkat Daily Store Performance
+    // Header 2 tingkat resmi tepat 22 kolom
     function createOfficialThead() {
       const thead = document.createElement("thead");
       thead.innerHTML = `
@@ -487,9 +464,9 @@
           <th>%Growth(Total)</th>
           <th>%Growth(Retail)</th>
           <th>Retail</th>
-          <th>%Growth(Retail)</th>
+          <th>%Growth-(Retail)</th>
           <th>Retail-(RP)</th>
-          <th>%Growth(Retail)</th>
+          <th>%Growth-(Retail)</th>
           <th>Retail-(%)</th>
           <th>GAP(%)</th>
           <th>O</th>
@@ -508,61 +485,56 @@
       return thead;
     }
 
-    // Ekstrak metadata header (Report, Toko, Periode, Cetak, Halaman)
-    function extractMetadata(doc) {
-      const meta = {};
-      const keys = ["Report", "Toko", "Periode", "Cetak", "Halaman"];
-      const allText = (doc.body ? doc.body.innerText : "") || "";
-      keys.forEach((k) => {
-        const re = new RegExp(`${k}\\s*:\\s*([^\\n]+)`, "i");
-        const m = allText.match(re);
-        if (m && m[1]) meta[k] = m[1].trim();
-      });
-      return meta;
-    }
-
-    function renderMetadataCard(meta) {
-      const card = $("reportMetaCard");
-      const entries = Object.entries(meta).filter(([, v]) => v);
-      if (entries.length === 0) {
-        card.classList.add("hidden");
-        return;
+    // Normalisasi array nilai baris agar tepat 22 kolom
+    function normalizeRowValues(rawValues) {
+      const out = rawValues.slice(0, TOTAL_COLS);
+      while (out.length < TOTAL_COLS) {
+        out.push("");
       }
-      card.innerHTML = entries
-        .map(
-          ([k, v]) =>
-            `<div class="flex gap-2"><span class="font-bold w-20 shrink-0" style="color:var(--muted);">${k}</span><span>: ${v}</span></div>`
-        )
-        .join("");
-      card.classList.remove("hidden");
+      return out;
     }
 
-    // Render KPI Cards langsung dari baris AVG dan TOTAL asli
-    function renderKpiCards(avgCells, totalCells) {
+    // Ekspansi sel baris dengan memperhitungkan colspan sederhana
+    function extractRowValues(tr) {
+      const values = [];
+      const cells = Array.from(tr.children).filter((el) => el.tagName === "TD" || el.tagName === "TH");
+      cells.forEach((cell) => {
+        const span = Math.max(1, parseInt(cell.getAttribute("colspan") || "1", 10) || 1);
+        const text = (cell.textContent || "").replace(/\u00a0/g, " ").trim();
+        values.push(text);
+        for (let i = 1; i < span; i++) {
+          values.push("");
+        }
+      });
+      return values;
+    }
+
+    // Render 6 Kartu KPI di bawah tabel (grid 3x2 desktop, 2 tablet, 1 HP)
+    function renderKpiCards(avgVals, totalVals) {
       const strip = $("kpiStrip");
-      if ((!avgCells || avgCells.length < 22) && (!totalCells || totalCells.length < 3)) {
+      if (!avgVals && !totalVals) {
         strip.classList.add("hidden");
         return;
       }
 
-      const getText = (arr, idx) => (arr && arr[idx] ? arr[idx].trim() : "-");
+      const pick = (arr, idx) => (arr && arr[idx] ? String(arr[idx]).trim() : "-");
 
       const items = [
-        { label: "Avg SPD (Retail)", value: getText(avgCells, 2), sub: `Growth ${getText(avgCells, 4)}%` },
-        { label: "Total SPD", value: getText(totalCells, 1), sub: `Retail ${getText(totalCells, 2)}` },
-        { label: "Avg STD", value: getText(avgCells, 5), sub: `Total ${getText(totalCells, 5)}` },
-        { label: "Avg APC", value: getText(avgCells, 7), sub: `Growth ${getText(avgCells, 8)}%` },
-        { label: "Avg GM (%)", value: `${getText(avgCells, 9)}%`, sub: `GAP ${getText(avgCells, 10)}%` },
-        { label: "Avg OFMB / DSI OH", value: `${getText(avgCells, 17)}%`, sub: `DSI ${getText(avgCells, 20)} / ${getText(avgCells, 21)} Hr` },
+        { label: "AVG SPD (RETAIL)", value: pick(avgVals, 2), sub: `Growth ${pick(avgVals, 4)}%` },
+        { label: "TOTAL SPD", value: pick(totalVals, 1), sub: `Retail ${pick(totalVals, 2)}` },
+        { label: "AVG STD", value: pick(avgVals, 5), sub: `Total ${pick(totalVals, 5)}` },
+        { label: "AVG APC", value: pick(avgVals, 7), sub: `Growth ${pick(avgVals, 8)}%` },
+        { label: "AVG GM (%)", value: `${pick(avgVals, 9)}%`, sub: `GAP ${pick(avgVals, 10)}%` },
+        { label: "AVG OFMB / DSI OH", value: `${pick(avgVals, 17)}%`, sub: `DSI ${pick(avgVals, 20)} / ${pick(avgVals, 21)} Hr` },
       ];
 
       strip.innerHTML = items
         .map(
           (item) => `
-          <div class="kpi-card rounded-xl p-3">
+          <div class="kpi-card rounded-xl p-3.5">
             <div class="text-[11px] font-bold uppercase tracking-wide" style="color:var(--muted);">${item.label}</div>
-            <div class="text-base sm:text-lg font-extrabold mt-0.5 truncate" title="${item.value}">${item.value}</div>
-            <div class="text-[11px] mt-0.5 truncate" style="color:var(--muted);">${item.sub}</div>
+            <div class="text-lg font-extrabold mt-1 truncate" style="font-variant-numeric:tabular-nums;" title="${item.value}">${item.value}</div>
+            <div class="text-xs mt-0.5 truncate" style="color:var(--muted);">${item.sub}</div>
           </div>
         `
         )
@@ -571,101 +543,102 @@
     }
 
     /**
-     * Parser tangguh untuk HTML Alfastore:
-     * Menangani kasus server mengirim baris <tr>...</tr> tanpa pembungkus <table>.
+     * Parser HTML anti-gagal:
+     * - Menangani baris <tr> yatim tanpa pembungkus <table>.
+     * - Menormalisasi setiap baris menjadi tepat 22 sel.
      */
     function parseServerHtml(rawHtml) {
+      const htmlStr = String(rawHtml || "");
       const parser = new DOMParser();
-      const doc = parser.parseFromString(rawHtml || "", "text/html");
-      const meta = extractMetadata(doc);
+      const doc = parser.parseFromString(htmlStr, "text/html");
 
-      const candidateTables = Array.from(doc.querySelectorAll("table"));
       let allRows = [];
+      const tables = Array.from(doc.querySelectorAll("table"));
 
-      if (candidateTables.length > 0) {
-        candidateTables.sort((a, b) => b.querySelectorAll("tr").length - a.querySelectorAll("tr").length);
-        allRows = Array.from(candidateTables[0].querySelectorAll("tr"));
-      } else if (/<tr[\s>]/i.test(rawHtml || "")) {
-        // Wrap bare <tr> rows in <table><tbody>...</tbody></table> before parsing
-        const bodyMatch = (rawHtml || "").match(/<body[^>]*>([\s\S]*?)<\/body>/i);
-        const bodyContent = bodyMatch ? bodyMatch[1] : rawHtml;
+      if (tables.length > 0) {
+        tables.sort((a, b) => b.querySelectorAll("tr").length - a.querySelectorAll("tr").length);
+        const mainRows = Array.from(tables[0].querySelectorAll("tr"));
+        const hasBodyRows = mainRows.some((tr) => tr.querySelectorAll("td").length > 0);
+        if (hasBodyRows) {
+          allRows = mainRows;
+        }
+      }
+
+      // Jika tidak ada <table> dengan baris data, atau ada <tr> yatim di luar <table>
+      if (allRows.length === 0 && /<tr[\s>]/i.test(htmlStr)) {
+        const bodyMatch = htmlStr.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+        const bodyContent = bodyMatch ? bodyMatch[1] : htmlStr;
         const wrappedDoc = parser.parseFromString(`<table><tbody>${bodyContent}</tbody></table>`, "text/html");
         allRows = Array.from(wrappedDoc.querySelectorAll("tr"));
       }
 
       if (allRows.length === 0) {
-        return { table: null, meta, dailyRowCount: 0, isZeroOnly: false, avgCells: null, totalCells: null };
+        return { table: null, dailyRowCount: 0, isZeroOnly: false, avgVals: null, totalVals: null };
       }
 
       const cleanTable = document.createElement("table");
       cleanTable.className = "report-table";
-
-      // Gunakan header <th> asli jika ada; jika tidak, injeksi header resmi 22 kolom
-      const thRows = allRows.filter((tr) => {
-        const cells = Array.from(tr.children).filter((el) => el.tagName === "TH" || el.tagName === "TD");
-        return cells.length > 0 && cells.every((c) => c.tagName === "TH");
-      });
-
-      if (thRows.length > 0) {
-        const nativeThead = document.createElement("thead");
-        thRows.forEach((tr) => nativeThead.appendChild(tr.cloneNode(true)));
-        cleanTable.appendChild(nativeThead);
-      } else {
-        cleanTable.appendChild(createOfficialThead());
-      }
+      cleanTable.appendChild(createOfficialThead());
 
       const tbody = document.createElement("tbody");
       let dailyRowCount = 0;
       let nonZeroFound = false;
-      let avgCells = null;
-      let totalCells = null;
+      let avgVals = null;
+      let totalVals = null;
 
       allRows.forEach((tr) => {
         const cells = Array.from(tr.children).filter((el) => el.tagName === "TH" || el.tagName === "TD");
         if (cells.length === 0) return;
 
-        const isPureHeader = cells.every((c) => c.tagName === "TH");
-        if (isPureHeader) return;
+        // Lewati baris header murni (semua <th>)
+        if (cells.every((c) => c.tagName === "TH")) return;
 
-        const firstText = (cells[0].textContent || "").trim();
+        const rawValues = extractRowValues(tr);
+        const firstText = (rawValues[0] || "").trim();
         const upperFirst = firstText.toUpperCase();
         const isAvg = upperFirst === "AVG";
         const isTotal = upperFirst === "TOTAL" || upperFirst.startsWith("TOTAL");
-        const isSummary = isAvg || isTotal;
         const isDailyDate = /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(firstText);
 
-        if (isAvg) avgCells = cells.map((c) => c.textContent || "");
-        if (isTotal && !totalCells) totalCells = cells.map((c) => c.textContent || "");
+        // Lewati baris lanjutan kosong dari TOTAL rowspan="2"
+        if (!isDailyDate && !isAvg && !isTotal) {
+          const joined = rawValues.join("").trim();
+          if (!joined) return;
+        }
+
+        const normValues = normalizeRowValues(rawValues);
+
+        if (isAvg) avgVals = normValues;
+        if (isTotal && !totalVals) totalVals = normValues;
         if (isDailyDate) dailyRowCount++;
 
-        const clonedTr = tr.cloneNode(true);
-        if (isSummary) {
-          clonedTr.classList.add("row-summary");
+        const rowEl = document.createElement("tr");
+        if (isAvg || isTotal) {
+          rowEl.classList.add("row-summary");
         } else {
-          const digits = cells
-            .slice(1)
-            .map((c) => (c.textContent || "").replace(/[^\d]/g, ""))
-            .join("");
+          const digits = normValues.slice(1).join("").replace(/[^\d]/g, "");
           if (/[1-9]/.test(digits)) nonZeroFound = true;
         }
 
-        // Pewarnaan halus untuk nilai negatif
-        Array.from(clonedTr.querySelectorAll("td")).forEach((td, idx) => {
-          if (idx > 0 && isNegativeCell(td.textContent)) {
+        normValues.forEach((val, idx) => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          if (idx > 0 && isNegativeCell(val)) {
             td.classList.add("val-negative");
           }
+          rowEl.appendChild(td);
         });
 
-        tbody.appendChild(clonedTr);
+        tbody.appendChild(rowEl);
       });
 
       cleanTable.appendChild(tbody);
       const isZeroOnly = dailyRowCount === 0 && !nonZeroFound;
 
-      return { table: cleanTable, meta, dailyRowCount, isZeroOnly, avgCells, totalCells };
+      return { table: cleanTable, dailyRowCount, isZeroOnly, avgVals, totalVals };
     }
 
-    // Pencarian cepat di tabel
+    // Pencarian cepat baris tanggal
     $("searchInput").addEventListener("input", (e) => {
       if (!lastTableEl) return;
       const q = e.target.value.trim().toLowerCase();
@@ -679,7 +652,7 @@
       });
     });
 
-    // Ekspor CSV (UTF-8 BOM)
+    // Unduh CSV (UTF-8 BOM)
     function exportTableToCsv(tableEl, filename) {
       const rows = Array.from(tableEl.querySelectorAll("tr"));
       const csv = rows
@@ -712,7 +685,7 @@
 
     $("btnPrint").addEventListener("click", () => window.print());
 
-    // Submit form & fetch ke Cloudflare Worker
+    // Submit form & tarik laporan
     $("filterForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       clearStatus();
@@ -722,11 +695,10 @@
       let endIso = $("dateEnd").value;
 
       if (!storeId) {
-        showStatus("Kode Toko wajib diisi.", true);
+        showStatus("Kode toko wajib diisi.", true);
         return;
       }
 
-      // Auto-swap jika Periode Awal > Periode Akhir
       if (startIso > endIso) {
         [startIso, endIso] = [endIso, startIso];
         $("dateStart").value = startIso;
@@ -735,76 +707,50 @@
 
       const dmyStart = isoToDmy(startIso);
       const dmyEnd = isoToDmy(endIso);
-      const apiUrl = `${WORKER_BASE_URL}/?storeId=${encodeURIComponent(storeId)}&userId=${encodeURIComponent(DEFAULT_USER_ID)}&periode1=${encodeURIComponent(dmyStart)}&periode2=${encodeURIComponent(dmyEnd)}`;
-      const rawUrl = `${apiUrl}&format=raw`;
+      const requestUrl = `${WORKER_ENDPOINT}/?storeId=${encodeURIComponent(storeId)}&periode1=${encodeURIComponent(dmyStart)}&periode2=${encodeURIComponent(dmyEnd)}`;
 
       setLoading(true);
       $("parsedPlaceholder").classList.add("hidden");
-      $("kpiStrip").classList.add("hidden");
-      $("reportMetaCard").classList.add("hidden");
       $("tableWrap").classList.add("hidden");
+      $("kpiStrip").classList.add("hidden");
       $("metaBar").classList.add("hidden");
       $("searchInput").classList.add("hidden");
       $("searchInput").value = "";
       $("btnCsv").classList.add("hidden");
       $("btnPrint").classList.add("hidden");
-      $("btnOpenRaw").href = rawUrl;
-      $("btnOpenRaw").classList.remove("hidden");
 
-      const clientStart = performance.now();
+      const startedAt = performance.now();
 
       try {
-        const res = await fetch(apiUrl);
+        const res = await fetch(requestUrl);
         const contentType = res.headers.get("content-type") || "";
-        const headerMs = res.headers.get("X-Upstream-Ms");
-        let payload;
+        let rawText = "";
 
         if (contentType.includes("application/json")) {
-          payload = await res.json();
+          const data = await res.json();
+          rawText = data && typeof data.raw === "string" ? data.raw : "";
         } else {
-          const text = await res.text();
-          payload = {
-            ok: res.ok,
-            status: res.status,
-            upstreamMs: headerMs ? Number(headerMs) : Math.round(performance.now() - clientStart),
-            targetUrl: res.headers.get("X-Target-Url") || apiUrl,
-            contentType,
-            length: text.length,
-            raw: text,
-          };
+          rawText = await res.text();
         }
 
-        const rawText = payload.raw || "";
-        const respMs = payload.upstreamMs != null ? `${payload.upstreamMs} ms` : `${Math.round(performance.now() - clientStart)} ms`;
+        const elapsedMs = Math.round(performance.now() - startedAt);
 
-        // Panel diagnostik
-        $("debugBox").classList.remove("hidden");
-        $("debugMeta").innerHTML =
-          `HTTP Status: <b>${payload.status ?? res.status}</b> | ` +
-          `Waktu Respons: <b>${respMs}</b> | ` +
-          `Content-Type: <b>${payload.contentType || "-"}</b> | ` +
-          `Panjang: <b>${payload.length ?? rawText.length}</b> karakter<br>` +
-          `Target URL: <code class="break-all">${payload.targetUrl || apiUrl}</code>`;
-        $("debugRaw").textContent = rawText.slice(0, 3000) || "(Respons kosong)";
-
-        // Tab Format Asli Server
-        $("rawFrame").srcdoc = rawText || "<p style='font-family:sans-serif;padding:16px'>Respons kosong dari server.</p>";
-
-        if (!res.ok) {
-          showStatus(
-            `Gagal mengambil data dari server (HTTP ${payload.status ?? res.status}). Silakan cek panel <b>Diagnostik Respons Server</b> di bawah.`,
-            true
-          );
+        if (rawText.trim() === "Hello World!" || rawText.includes("Hello World!")) {
+          showStatus("Layanan belum aktif. Silakan deploy ulang worker terlebih dahulu.", true);
           return;
         }
 
+        if (!res.ok) {
+          showStatus("Gagal mengambil data laporan. Silakan coba kembali beberapa saat lagi.", true);
+          return;
+        }
+
+        $("rawFrame").srcdoc = rawText || "<p style='font-family:sans-serif;padding:16px'>Tidak ada konten laporan.</p>";
+
         const parsed = parseServerHtml(rawText);
-        renderMetadataCard(parsed.meta);
 
         if (!parsed.table) {
-          showStatus(
-            "Server tidak mengembalikan tabel HTML. Silakan cek tab <b>Format Asli Server</b> atau <b>Diagnostik Respons Server</b>."
-          );
+          showStatus("Belum ada data transaksi harian untuk kode toko dan periode yang dipilih.");
           return;
         }
 
@@ -821,19 +767,18 @@
           <span>Toko: <b>${storeId}</b></span>
           <span>Periode: <b>${dmyStart} s/d ${dmyEnd}</b></span>
           <span>Jumlah Baris Harian: <b>${parsed.dailyRowCount}</b></span>
-          <span>Waktu Respons: <b>${respMs}</b></span>
+          <span>Waktu Muat: <b>${elapsedMs} ms</b></span>
         `;
         $("metaBar").classList.remove("hidden");
 
         if (parsed.isZeroOnly) {
-          showStatus(
-            `Server merespons normal (HTTP ${payload.status ?? res.status}), tetapi mengembalikan <b>data kosong (AVG 0 / TOTAL 0)</b> untuk toko <b>${storeId}</b> pada periode <b>${dmyStart} s/d ${dmyEnd}</b>. Tidak ada data dummy yang ditampilkan.`
-          );
+          $("kpiStrip").classList.add("hidden");
+          showStatus("Belum ada data transaksi harian untuk kode toko dan periode yang dipilih.");
         } else {
-          renderKpiCards(parsed.avgCells, parsed.totalCells);
+          renderKpiCards(parsed.avgVals, parsed.totalVals);
         }
-      } catch (err) {
-        showStatus(`Koneksi ke Cloudflare Worker gagal: ${err.message}`, true);
+      } catch (_) {
+        showStatus("Tidak dapat terhubung ke layanan laporan. Periksa koneksi internet Anda lalu coba lagi.", true);
       } finally {
         setLoading(false);
       }
