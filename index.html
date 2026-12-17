@@ -1,1658 +1,845 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DAILY PERFORM — Laporan Performa Harian Toko</title>
-
-  <!-- Tailwind CSS CDN -->
+  <title>Report Daily Perform</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS (XLSX) CDN for Real Excel Export -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <!-- Font Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --bg: #f5f3ff;
+      --card: #ffffff;
+      --card-subtle: #faf9ff;
+      --text: #111827;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary-a: #6d28d9;
+      --primary-b: #4f46e5;
+      --primary-soft: #ede9fe;
+      --success: #16a34a;
+      --danger: #dc2626;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
+      --th-bg: #f1f5f9;
+      --th-text: #0f172a;
+      --zebra: #f8fafc;
+      --shadow: 0 10px 30px -10px rgba(79, 70, 229, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.05);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0b1020;
+      --card: #131a2e;
+      --card-subtle: #182138;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --border: #26314d;
+      --primary-a: #7c3aed;
+      --primary-b: #6366f1;
+      --primary-soft: #241b4b;
+      --danger: #f87171;
+      --warn-bg: #2a200d;
+      --warn-border: #785513;
+      --warn-text: #fde68a;
+      --th-bg: #0f172a;
+      --th-text: #e2e8f0;
+      --zebra: #172036;
+      --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #f4f7fb;
-      color: #0f172a;
-      min-height: 100vh;
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .mono {
-      font-family: 'JetBrains Mono', monospace;
+    .app-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
     }
 
-    .aktiv-pill {
-      box-shadow: 0 0 12px rgba(16, 185, 129, 0.28);
+    .kpi-card {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
     }
 
-    /* =====================================================================
-       DAILY STORE PERFORMANCE 22-COLUMN MATRIX TABLE
-       ===================================================================== */
-    .perf-table-wrap {
+    .app-input {
+      border: 1px solid var(--border);
+      background: var(--card-subtle);
+      color: var(--text);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .app-input:focus {
+      outline: none;
+      border-color: var(--primary-a);
+      box-shadow: 0 0 0 3px var(--primary-soft);
+    }
+
+    .btn-app {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      transition: all 0.15s ease;
+    }
+    .btn-app:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: var(--primary-a);
+    }
+    .btn-app:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-gradient {
+      background: linear-gradient(135deg, var(--primary-a), var(--primary-b));
+      border: none;
+      color: #ffffff;
+      box-shadow: 0 6px 18px -4px rgba(109, 40, 217, 0.45);
+    }
+    .btn-gradient:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .tab-group {
+      background: var(--card-subtle);
+      border: 1px solid var(--border);
+    }
+    .tab-btn {
+      color: var(--muted);
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--card);
+      color: var(--primary-a);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .notice-warn {
+      border: 1px solid var(--warn-border);
+      background: var(--warn-bg);
+      color: var(--warn-text);
+    }
+    .notice-error {
+      border: 1px solid rgba(220, 38, 38, 0.4);
+      background: rgba(220, 38, 38, 0.08);
+      color: var(--danger);
+    }
+
+    .table-wrap {
       overflow-x: auto;
-      max-height: 72vh;
-      -webkit-overflow-scrolling: touch;
+      max-height: 70vh;
+      border: 1px solid var(--border);
+      border-radius: 12px;
     }
 
-    .perf-table {
+    table.report-table {
       width: 100%;
       border-collapse: separate;
       border-spacing: 0;
-      font-size: 11.5px;
+      font-size: 0.75rem;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
-
-    .perf-table thead tr.group-row th {
+    table.report-table th,
+    table.report-table td {
+      padding: 6px 8px;
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+    table.report-table th:first-child,
+    table.report-table td:first-child {
+      border-left: 1px solid var(--border);
+    }
+    table.report-table thead {
       position: sticky;
       top: 0;
-      z-index: 20;
-      background-color: #0f1e3d;
-      color: #ffffff;
-      font-weight: 800;
-      letter-spacing: 0.03em;
-      padding: 7px 6px;
-      white-space: nowrap;
-      border-right: 1px solid rgba(255, 255, 255, 0.18);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+      z-index: 10;
+    }
+    table.report-table th {
+      background: var(--th-bg);
+      color: var(--th-text);
       text-align: center;
-    }
-
-    .perf-table thead tr.sub-row th {
-      position: sticky;
-      top: 31px;
-      z-index: 19;
-      background-color: #172c56;
-      color: #e2e8f0;
       font-weight: 700;
-      padding: 6px 6px;
-      white-space: nowrap;
-      border-right: 1px solid rgba(255, 255, 255, 0.14);
-      border-bottom: 2px solid #0f1e3d;
-      line-height: 1.2;
-    }
-
-    .perf-table thead th.sticky-col,
-    .perf-table tbody td.sticky-col {
-      position: sticky;
-      left: 0;
-      z-index: 15;
-    }
-
-    .perf-table thead th.sticky-col {
-      z-index: 25;
-      background-color: #0f1e3d;
-    }
-
-    .perf-table tbody td {
-      padding: 6.5px 7px;
-      border-bottom: 1px solid #eef2f7;
-      border-right: 1px solid #f1f5f9;
       vertical-align: middle;
-      white-space: nowrap;
+      border-top: 1px solid var(--border);
     }
-
-    .perf-table tbody td.sticky-col {
-      background-color: #ffffff;
-      border-right: 1.5px solid #e2e8f0;
-      font-weight: 700;
-      color: #0f172a;
+    table.report-table td:first-child {
+      text-align: center;
+      font-weight: 600;
     }
-
-    .perf-table tbody tr:nth-child(even) td {
-      background-color: #fafcff;
+    table.report-table tbody tr:nth-child(even) {
+      background: var(--zebra);
     }
-
-    .perf-table tbody tr:nth-child(even) td.sticky-col {
-      background-color: #f8fbff;
+    table.report-table tbody tr:hover:not(.row-summary) {
+      background: var(--primary-soft);
     }
-
-    .perf-table tbody tr:hover td {
-      background-color: #eff6ff;
-    }
-
-    .perf-table tbody tr.avg-row td {
-      background-color: #f1f5f9 !important;
-      border-top: 2px solid #334155 !important;
-      border-bottom: 1.5px solid #cbd5e1 !important;
+    table.report-table tbody tr.row-summary {
+      background: var(--primary-soft) !important;
       font-weight: 800;
-      color: #0f172a;
+    }
+    table.report-table tbody tr.row-summary td {
+      border-top: 2px solid var(--primary-a);
+    }
+    .val-negative {
+      color: var(--danger) !important;
+      font-weight: 600;
     }
 
-    .perf-table tbody tr.total-row td {
-      background-color: #e2e8f0 !important;
-      border-bottom: 2px solid #334155 !important;
-      font-weight: 800;
-      color: #0f172a;
-    }
-
-    .perf-table tbody td.group-sep,
-    .perf-table thead th.group-sep {
-      border-right: 1.5px solid #cbd5e1;
-    }
-
-    .perf-table thead th.group-sep {
-      border-right-color: rgba(255, 255, 255, 0.3);
-    }
-
-    /* Original Server Frame */
-    .raw-server-viewport {
-      width: 100%;
+    .iframe-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
       overflow: auto;
-      border: 1px solid #e2e8f0;
-      border-radius: 0.75rem;
-      background: #ffffff;
-      min-height: 540px;
+      min-height: 480px;
     }
-
-    .raw-server-frame {
+    iframe#rawFrame {
       width: 100%;
-      min-height: 540px;
-      border: 0;
-      display: block;
-      background: #ffffff;
+      height: 580px;
+      border: none;
       transform-origin: top left;
+      display: block;
     }
 
-    /* =====================================================================
-       ULTRA-COMPACT A4 LANDSCAPE PRINT / PDF STYLESHEET
-       ===================================================================== */
-    @page {
-      size: A4 landscape;
-      margin: 5mm 5mm;
+    details.debug-box {
+      border: 1px dashed var(--border);
+    }
+    details.debug-box pre {
+      background: var(--card-subtle);
+      white-space: pre-wrap;
+      word-break: break-all;
     }
 
     @media print {
-      * {
-        -webkit-print-color-adjust: exact !important;
-        print-color-adjust: exact !important;
+      @page { size: A4 landscape; margin: 6mm; }
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      .app-card { box-shadow: none !important; border: none !important; padding: 0 !important; }
+      .table-wrap { overflow: visible !important; max-height: none !important; border: none !important; }
+      table.report-table { font-size: 6.4pt !important; border-collapse: collapse !important; }
+      table.report-table th, table.report-table td {
+        padding: 2.5px 3.5px !important;
+        border: 1px solid #333 !important;
+        color: #000 !important;
+        background: #fff !important;
       }
-
-      body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        font-size: 7pt !important;
+      table.report-table tbody tr.row-summary td {
+        background: #eef2ff !important;
+        font-weight: 700 !important;
       }
-
-      .no-print {
-        display: none !important;
-      }
-
-      main {
-        max-width: 100% !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-
-      .print-card {
-        border: none !important;
-        box-shadow: none !important;
-        border-radius: 0 !important;
-        padding: 0 !important;
-        margin: 0 !important;
-      }
-
-      .print-meta-box {
-        padding: 0 0 4px 0 !important;
-        margin: 0 0 5px 0 !important;
-        border-bottom: 1.5px solid #0f172a !important;
-        font-size: 7.5pt !important;
-        line-height: 1.2 !important;
-      }
-
-      .perf-table-wrap {
-        overflow: visible !important;
-        max-height: none !important;
-      }
-
-      .perf-table {
-        width: 100% !important;
-        border-collapse: collapse !important;
-        font-size: 6.2pt !important;
-        line-height: 1.12 !important;
-      }
-
-      .perf-table thead {
-        display: table-header-group;
-      }
-
-      .perf-table thead tr.group-row th,
-      .perf-table thead tr.sub-row th,
-      .perf-table thead th.sticky-col,
-      .perf-table tbody td.sticky-col {
-        position: static !important;
-      }
-
-      .perf-table thead tr.group-row th {
-        padding: 2.5px 2px !important;
-        font-size: 6pt !important;
-        border: 0.5px solid #334155 !important;
-      }
-
-      .perf-table thead tr.sub-row th {
-        padding: 2px 2px !important;
-        font-size: 5.8pt !important;
-        border: 0.5px solid #334155 !important;
-      }
-
-      .perf-table tbody td {
-        padding: 2px 2.5px !important;
-        border: 0.5px solid #cbd5e1 !important;
-      }
-
-      tr {
-        break-inside: avoid;
-      }
+      .val-negative { color: #b91c1c !important; }
     }
   </style>
 </head>
-<body class="antialiased selection:bg-slate-900 selection:text-white">
-
-  <main class="max-w-[1440px] mx-auto px-4 sm:px-6 py-6 space-y-5">
-
-    <!-- =====================================================================
-         TOP HEADER (CLEAN, MODERN, SINGLE GREEN AKTIV PILL)
-         ===================================================================== -->
-    <header class="no-print flex flex-wrap items-center justify-between gap-4">
-      <div class="flex items-center gap-3.5">
-        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0f1e3d] via-blue-900 to-emerald-700 text-white flex items-center justify-center shadow-lg shadow-slate-900/20 shrink-0">
-          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        </div>
-        <div>
-          <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight leading-none">
-              Daily Perform
-            </h1>
-            <span
-              id="headerStoreBadge"
-              class="hidden px-2.5 py-0.5 rounded-full bg-[#0f1e3d] text-white text-xs font-extrabold mono tracking-wider"
-            >
-              -
-            </span>
-          </div>
-          <p id="headerSubText" class="text-xs sm:text-sm text-slate-500 font-medium mt-1">
-            Laporan performa harian toko langsung dari server Alfastore
-          </p>
-        </div>
+<body>
+  <div class="max-w-[1440px] mx-auto p-3 sm:p-5">
+    <!-- Header -->
+    <header class="flex flex-wrap justify-between items-center gap-3 mb-4 no-print">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight m-0"
+            style="background:linear-gradient(135deg,var(--primary-a),var(--primary-b)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">
+          Report Daily Perform
+        </h1>
+        <p class="text-xs sm:text-sm m-0 mt-0.5" style="color:var(--muted);">
+          Dashboard laporan harian langsung dari server resmi Alfastore
+        </p>
       </div>
-
-      <!-- Single Glowing Green AKTIV Pill -->
-      <div class="aktiv-pill inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-300 text-xs font-extrabold tracking-wider shrink-0">
-        <span class="relative flex h-2.5 w-2.5">
-          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-          <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+      <div class="flex items-center gap-2.5">
+        <button id="btnTheme" type="button" class="btn-app px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+          Dark Mode
+        </button>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold"
+              style="background:rgba(22,163,74,0.12); color:var(--success); border:1px solid rgba(22,163,74,0.3);">
+          <span class="w-2 h-2 rounded-full" style="background:var(--success);"></span>
+          AKTIV
         </span>
-        <span>AKTIV</span>
       </div>
     </header>
 
-    <!-- =====================================================================
-         SEARCH BAR CARD (KODE TOKO EMPTY + 2 KOLOM TANGGAL PERIODE AWAL S/D AKHIR)
-         ===================================================================== -->
-    <section class="no-print bg-white rounded-2xl border border-slate-200/90 shadow-sm p-4 sm:p-5">
-      <form id="searchForm" class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-end">
-        <!-- Input 1: Kode Toko (Strictly Empty, No Example Placeholder) -->
-        <div class="md:col-span-3 space-y-1.5">
-          <label for="storeIdInput" class="block text-xs font-bold text-slate-600">
+    <!-- Input Form: 3 Kolom + 1 Tombol -->
+    <section class="app-card rounded-2xl p-4 sm:p-5 mb-4 no-print">
+      <form id="filterForm" class="grid grid-cols-1 md:grid-cols-[1fr_1fr_1fr_auto] gap-3 items-end">
+        <div>
+          <label for="storeId" class="block text-[11px] font-bold uppercase tracking-wide mb-1.5" style="color:var(--muted);">
             Kode Toko
           </label>
-          <input
-            id="storeIdInput"
-            type="text"
-            autocomplete="off"
-            spellcheck="false"
-            required
-            class="w-full px-4 py-3 rounded-xl bg-white border border-slate-300 text-slate-900 font-bold uppercase tracking-wider text-sm focus:outline-none focus:border-[#0f1e3d] focus:ring-4 focus:ring-slate-900/10 transition"
-          />
+          <input id="storeId" type="text" placeholder="Contoh: T939" autocomplete="off" required
+                 class="app-input w-full px-3.5 py-2.5 rounded-xl text-sm uppercase font-semibold" />
         </div>
-
-        <!-- Input 2 & 3: Periode Awal s/d Periode Akhir (Interactive Indonesian Calendar) -->
-        <div id="calendarWrapper" class="md:col-span-7 space-y-1.5 relative">
-          <div class="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] gap-2.5 items-end">
-            <!-- Periode Awal -->
-            <div class="space-y-1.5">
-              <label class="block text-xs font-bold text-slate-600">
-                Periode Awal
-              </label>
-              <button
-                id="dateFromTrigger"
-                type="button"
-                onclick="toggleCalendarPopup('from')"
-                aria-haspopup="dialog"
-                aria-expanded="false"
-                class="w-full px-3.5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 font-semibold text-sm flex items-center gap-2.5 text-left focus:outline-none focus:border-[#0f1e3d] focus:ring-4 focus:ring-slate-900/10 transition cursor-pointer"
-              >
-                <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-                <span id="dateFromDisplayLabel" class="truncate">-</span>
-              </button>
-            </div>
-
-            <!-- Pemisah s/d -->
-            <div class="hidden sm:flex items-center justify-center pb-3 px-1">
-              <span class="text-xs font-extrabold text-slate-400">s/d</span>
-            </div>
-
-            <!-- Periode Akhir -->
-            <div class="space-y-1.5">
-              <label class="block text-xs font-bold text-slate-600">
-                Periode Akhir
-              </label>
-              <button
-                id="dateToTrigger"
-                type="button"
-                onclick="toggleCalendarPopup('to')"
-                aria-haspopup="dialog"
-                aria-expanded="false"
-                class="w-full px-3.5 py-3 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-900 font-semibold text-sm flex items-center gap-2.5 text-left focus:outline-none focus:border-[#0f1e3d] focus:ring-4 focus:ring-slate-900/10 transition cursor-pointer"
-              >
-                <svg class="w-4 h-4 text-emerald-700 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                  <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-                  <line x1="16" y1="2" x2="16" y2="6"></line>
-                  <line x1="8" y1="2" x2="8" y2="6"></line>
-                  <line x1="3" y1="10" x2="21" y2="10"></line>
-                </svg>
-                <span id="dateToDisplayLabel" class="truncate">-</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Interactive Indonesian Calendar Popover -->
-          <div
-            id="calendarPopup"
-            class="hidden absolute left-0 mt-2 w-full sm:w-80 z-50 bg-white rounded-2xl border border-slate-200 shadow-2xl p-4"
-          >
-            <div class="flex items-center justify-between mb-2">
-              <span id="calendarTargetBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-extrabold uppercase tracking-wider">
-                Periode Awal
-              </span>
-              <span class="text-[11px] font-semibold text-slate-400">WIB</span>
-            </div>
-
-            <div class="flex items-center justify-between mb-3">
-              <button
-                type="button"
-                onclick="shiftCalendarMonth(-1)"
-                title="Bulan Sebelumnya"
-                class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer"
-              >
-                ‹
-              </button>
-              <span id="calendarMonthYear" class="text-sm font-extrabold text-slate-900">-</span>
-              <button
-                type="button"
-                onclick="shiftCalendarMonth(1)"
-                title="Bulan Berikutnya"
-                class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-700 flex items-center justify-center font-bold transition cursor-pointer"
-              >
-                ›
-              </button>
-            </div>
-
-            <div class="grid grid-cols-7 gap-1 text-center text-[11px] font-bold text-slate-400 mb-1.5">
-              <div>Min</div>
-              <div>Sen</div>
-              <div>Sel</div>
-              <div>Rab</div>
-              <div>Kam</div>
-              <div>Jum</div>
-              <div>Sab</div>
-            </div>
-
-            <div id="calendarDaysGrid" class="grid grid-cols-7 gap-1 text-center text-xs"></div>
-
-            <div class="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between">
-              <button
-                type="button"
-                onclick="selectTodayDate()"
-                class="text-xs font-bold text-emerald-700 hover:text-emerald-800 transition cursor-pointer"
-              >
-                Hari Ini
-              </button>
-              <button
-                type="button"
-                onclick="closeCalendarPopup()"
-                class="text-xs font-bold text-slate-500 hover:text-slate-800 transition cursor-pointer"
-              >
-                Tutup
-              </button>
-            </div>
-          </div>
+        <div>
+          <label for="dateStart" class="block text-[11px] font-bold uppercase tracking-wide mb-1.5" style="color:var(--muted);">
+            Periode Awal
+          </label>
+          <input id="dateStart" type="date" required
+                 class="app-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium" />
         </div>
-
-        <!-- Submit Button -->
-        <div class="md:col-span-2">
-          <button
-            id="submitBtn"
-            type="submit"
-            class="w-full py-3 px-5 rounded-xl bg-[#0f1e3d] hover:bg-[#192e5b] text-white font-bold text-sm shadow-md shadow-slate-900/15 transition flex items-center justify-center gap-2 disabled:opacity-60 cursor-pointer"
-          >
-            <svg id="submitIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <svg id="submitSpinner" class="hidden w-4 h-4 animate-spin" fill="none" viewBox="0 0 24 24">
-              <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-              <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
-            </svg>
-            <span id="submitBtnText">Tampilkan</span>
-          </button>
+        <div>
+          <label for="dateEnd" class="block text-[11px] font-bold uppercase tracking-wide mb-1.5" style="color:var(--muted);">
+            Periode Akhir
+          </label>
+          <input id="dateEnd" type="date" required
+                 class="app-input w-full px-3.5 py-2.5 rounded-xl text-sm font-medium" />
         </div>
+        <button id="btnSubmit" type="submit"
+                class="btn-gradient px-6 py-2.5 rounded-xl text-sm font-bold cursor-pointer whitespace-nowrap inline-flex items-center justify-center gap-2 transition-all">
+          <span id="submitSpinner" class="hidden w-4 h-4 border-2 border-white/40 border-t-white rounded-full animate-spin"></span>
+          <span id="submitText">Tarik Laporan</span>
+        </button>
       </form>
     </section>
 
-    <!-- =====================================================================
-         INITIAL EMPTY STATE
-         ===================================================================== -->
-    <section id="emptyStateSection" class="no-print bg-white rounded-2xl border border-slate-200/90 shadow-sm px-6 py-20 text-center">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-slate-100 text-slate-600 flex items-center justify-center mb-4">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-        </svg>
-      </div>
-      <h2 class="text-base sm:text-lg font-extrabold text-slate-900">Siap menampilkan Daily Store Performance</h2>
-      <p class="text-xs sm:text-sm text-slate-500 max-w-md mx-auto mt-1.5 leading-relaxed">
-        Masukkan kode toko, pilih periode awal &amp; akhir, lalu tekan Tampilkan. Data diambil langsung secara realtime dari server.
-      </p>
-    </section>
+    <!-- Summary KPI Cards (hanya tampil jika data asli tersedia) -->
+    <section id="kpiStrip" class="hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mb-4"></section>
 
-    <!-- =====================================================================
-         LOADING STATE
-         ===================================================================== -->
-    <section id="loadingSection" class="no-print hidden bg-white rounded-2xl border border-slate-200 shadow-sm px-6 py-16 text-center space-y-3">
-      <div class="w-10 h-10 mx-auto border-4 border-slate-200 border-t-[#0f1e3d] rounded-full animate-spin"></div>
-      <p class="text-sm font-extrabold text-slate-800">Menarik data Daily Store Performance dari server Alfastore...</p>
-      <p id="loadingHint" class="text-xs text-slate-500">Memproses SPD, STD, APC, GM, OOS, Koreksi SO &amp; DSI OH</p>
-    </section>
-
-    <!-- =====================================================================
-         ERROR STATE
-         ===================================================================== -->
-    <section id="errorSection" class="no-print hidden bg-white rounded-2xl border border-rose-200 shadow-sm px-6 py-12 text-center space-y-4">
-      <div class="w-12 h-12 mx-auto rounded-2xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center">
-        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-        </svg>
-      </div>
-      <div class="space-y-1 max-w-lg mx-auto">
-        <h3 class="text-base font-extrabold text-slate-900">Gagal Memuat Laporan Daily Perform</h3>
-        <p id="errorMessage" class="text-xs sm:text-sm text-slate-500"></p>
-      </div>
-      <button
-        type="button"
-        onclick="handleFetchReport()"
-        class="px-5 py-2.5 rounded-xl bg-[#0f1e3d] hover:bg-[#192e5b] text-white text-xs font-bold transition cursor-pointer"
-      >
-        Coba Lagi
-      </button>
-    </section>
-
-    <!-- =====================================================================
-         REPORT WORKSPACE
-         ===================================================================== -->
-    <section id="workspaceSection" class="hidden">
-      <div class="print-card bg-white rounded-2xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-5">
-
-        <!-- TOP BAR: HASIL LAPORAN + EXPORT BUTTONS -->
-        <div class="no-print flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-3 flex-wrap">
-            <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">
-              Hasil Laporan
-            </h2>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">
-              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-              <span>Daily Store Performance Terhubung</span>
-            </span>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onclick="handleFetchReport()"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm transition cursor-pointer"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-              <span>Refresh</span>
-            </button>
-
-            <button
-              type="button"
-              onclick="exportExcel()"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition cursor-pointer"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span>Unduh Excel</span>
-            </button>
-
-            <button
-              type="button"
-              onclick="exportPDF()"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-700 text-white text-xs font-bold shadow-sm transition cursor-pointer"
-            >
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-              </svg>
-              <span>Unduh PDF</span>
-            </button>
-          </div>
+    <!-- Konten Laporan -->
+    <section class="app-card rounded-2xl p-4 sm:p-5">
+      <!-- Toolbar -->
+      <div class="flex flex-wrap justify-between items-center gap-2.5 mb-3 no-print">
+        <div class="tab-group inline-flex gap-1 p-1 rounded-xl">
+          <button type="button" class="tab-btn active px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer" data-tab="parsed">
+            Tabel Rapi
+          </button>
+          <button type="button" class="tab-btn px-3.5 py-2 rounded-lg text-xs font-bold cursor-pointer" data-tab="raw">
+            Format Asli Server
+          </button>
         </div>
 
-        <!-- METADATA 2-COLUMN HEADER (MATCHES OFFICIAL SERVER REPORT) -->
-        <div class="print-meta-box grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-1.5 py-3.5 border-y border-slate-100 text-xs sm:text-sm">
-          <div class="space-y-1">
-            <div class="grid grid-cols-[85px_10px_1fr] items-start">
-              <span class="text-slate-500 font-medium">Report</span>
-              <span class="text-slate-400">:</span>
-              <span id="metaReportTitle" class="font-extrabold text-blue-700 uppercase">DAILY STORE PERFORMANCE</span>
-            </div>
-            <div class="grid grid-cols-[85px_10px_1fr] items-start">
-              <span class="text-slate-500 font-medium">Toko</span>
-              <span class="text-slate-400">:</span>
-              <span id="metaStoreLine" class="font-extrabold text-slate-900 leading-snug">-</span>
-            </div>
-            <div class="grid grid-cols-[85px_10px_1fr] items-start">
-              <span class="text-slate-500 font-medium">Periode</span>
-              <span class="text-slate-400">:</span>
-              <span id="metaPeriode" class="font-bold text-slate-900">-</span>
-            </div>
-          </div>
-
-          <div class="space-y-1">
-            <div class="grid grid-cols-[95px_10px_1fr] items-start">
-              <span class="text-slate-500 font-medium">Cetak</span>
-              <span class="text-slate-400">:</span>
-              <span id="metaTanggalCetak" class="font-bold text-slate-900">-</span>
-            </div>
-            <div class="grid grid-cols-[95px_10px_1fr] items-start">
-              <span class="text-slate-500 font-medium">Halaman</span>
-              <span class="text-slate-400">:</span>
-              <span id="metaHalaman" class="font-bold text-slate-900">1</span>
-            </div>
-          </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchInput" type="search" placeholder="Cari tanggal / isi laporan..."
+                 class="app-input hidden px-3 py-1.5 rounded-xl text-xs w-48 sm:w-56" />
+          <button type="button" id="btnCsv" class="btn-app hidden px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Unduh CSV
+          </button>
+          <button type="button" id="btnPrint" class="btn-app hidden px-3.5 py-2 rounded-xl text-xs font-bold cursor-pointer">
+            Cetak / PDF
+          </button>
+          <a id="btnOpenRaw" target="_blank" rel="noopener"
+             class="btn-app hidden px-3.5 py-2 rounded-xl text-xs font-bold no-underline inline-flex items-center">
+            Buka Tab Baru
+          </a>
         </div>
-
-        <!-- KPI HIGHLIGHT STRIP (EXTRACTED FROM AVG / TOTAL ROWS) -->
-        <div id="kpiGrid" class="no-print hidden grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
-
-        <!-- VIEW MODE SWITCHER + SEARCH / ZOOM CONTROLS -->
-        <div class="no-print flex flex-wrap items-center justify-between gap-3">
-          <div class="inline-flex items-center p-1 rounded-xl bg-slate-100 border border-slate-200">
-            <button
-              id="btnModeModern"
-              type="button"
-              onclick="setViewMode('modern')"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition cursor-pointer"
-            >
-              Tabel Lengkap (22 Kolom)
-            </button>
-            <button
-              id="btnModeOriginal"
-              type="button"
-              onclick="setViewMode('original')"
-              class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer"
-            >
-              Format Asli Server
-            </button>
-          </div>
-
-          <!-- Search Box (Modern Mode) -->
-          <div id="searchFilterWrap" class="relative flex-1 sm:flex-initial sm:w-72">
-            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="8"></circle>
-              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-            </svg>
-            <input
-              id="tableSearchInput"
-              type="text"
-              autocomplete="off"
-              oninput="renderModernTable()"
-              placeholder="Cari tanggal / isi laporan..."
-              class="w-full pl-9 pr-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-xs font-semibold text-slate-800 focus:outline-none focus:bg-white focus:border-blue-600"
-            />
-          </div>
-
-          <!-- Zoom Controls (Original Mode, matches screenshot Fit / 100%) -->
-          <div id="zoomControlsWrap" class="hidden inline-flex items-center gap-1.5">
-            <button
-              type="button"
-              onclick="setOriginalZoom('fit')"
-              class="px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold transition cursor-pointer"
-            >
-              Fit
-            </button>
-            <button
-              type="button"
-              onclick="stepOriginalZoom(-0.1)"
-              class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center cursor-pointer"
-            >
-              −
-            </button>
-            <span id="zoomPercentLabel" class="text-xs font-bold text-slate-700 mono min-w-[42px] text-center">100%</span>
-            <button
-              type="button"
-              onclick="stepOriginalZoom(0.1)"
-              class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-extrabold text-xs flex items-center justify-center cursor-pointer"
-            >
-              +
-            </button>
-          </div>
-        </div>
-
-        <!-- MODE 1: MODERN 22-COLUMN MATRIX TABLE -->
-        <div id="modernViewContainer" class="rounded-xl border border-slate-200 overflow-hidden"></div>
-
-        <!-- MODE 2: ORIGINAL SERVER REPORT VIEW -->
-        <div id="originalViewContainer" class="hidden">
-          <div id="rawServerViewport" class="raw-server-viewport">
-            <iframe
-              id="originalReportFrame"
-              sandbox="allow-same-origin"
-              title="Format Asli Server Daily Store Performance"
-              class="raw-server-frame"
-            ></iframe>
-          </div>
-        </div>
-
       </div>
+
+      <!-- Status / Notice Box -->
+      <div id="statusBox" class="hidden rounded-xl px-4 py-3 text-sm mb-3"></div>
+
+      <!-- Tab: Tabel Rapi -->
+      <div id="panelParsed">
+        <div id="parsedPlaceholder" class="text-sm text-center py-12" style="color:var(--muted);">
+          Masukkan <strong>Kode Toko</strong> dan pilih rentang periode, lalu klik <strong>Tarik Laporan</strong>.
+        </div>
+
+        <!-- Metadata Header Laporan -->
+        <div id="reportMetaCard" class="hidden rounded-xl p-3.5 mb-3 text-xs grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 kpi-card"></div>
+
+        <!-- Tabel 22 Kolom -->
+        <div id="tableWrap" class="table-wrap hidden"></div>
+      </div>
+
+      <!-- Tab: Format Asli Server -->
+      <div id="panelRaw" class="hidden">
+        <div class="flex flex-wrap items-center gap-2 mb-2.5 no-print">
+          <span class="text-xs font-semibold" style="color:var(--muted);">Zoom:</span>
+          <button type="button" class="btn-app px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" onclick="setZoom('fit')">Fit</button>
+          <button type="button" class="btn-app px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" onclick="setZoom(0.75)">75%</button>
+          <button type="button" class="btn-app px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" onclick="setZoom(1)">100%</button>
+          <button type="button" class="btn-app px-2.5 py-1.5 rounded-lg text-xs font-bold cursor-pointer" onclick="setZoom(1.2)">120%</button>
+        </div>
+        <div class="iframe-wrap" id="iframeContainer">
+          <iframe id="rawFrame" sandbox="allow-same-origin" title="Format Asli Server"></iframe>
+        </div>
+      </div>
+
+      <!-- Ringkasan Baris Bawah -->
+      <div id="metaBar" class="hidden flex flex-wrap gap-x-4 gap-y-1.5 text-xs mt-3" style="color:var(--muted);"></div>
+
+      <!-- Diagnostik Respons Server -->
+      <details id="debugBox" class="debug-box hidden rounded-xl p-3.5 mt-3.5 text-xs no-print">
+        <summary class="cursor-pointer font-bold select-none" style="color:var(--muted);">
+          Diagnostik Respons Server (Klik untuk cek isi mentah)
+        </summary>
+        <div id="debugMeta" class="my-2.5 leading-relaxed" style="color:var(--muted);"></div>
+        <pre id="debugRaw" class="p-3 rounded-lg overflow-auto max-h-64 text-[11px]"></pre>
+      </details>
     </section>
-
-  </main>
-
-  <!-- TOAST NOTIFICATION -->
-  <div id="toastBox" class="no-print fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-2xl bg-[#0f1e3d] text-white text-xs sm:text-sm font-bold shadow-2xl border border-white/15 max-w-sm">
-    <span id="toastMessage"></span>
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURATION & APPLICATION STATE
-    // =========================================================================
-    const WORKER_URL = "https://daily-perform.dandobrando26.workers.dev";
-
-    const BULAN_ID = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
-    ];
-
-    const BULAN_SHORT_ID = [
-      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-      "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
-    ];
-
-    // Official 22-column schema matching the server Daily Store Performance report
-    const OFFICIAL_COLUMNS = [
-      { key: "tgl", group: "", label: "Tgl", align: "left", sep: true },
-      { key: "spd_total", group: "SPD", label: "Total(RP)", align: "right" },
-      { key: "spd_retail", group: "SPD", label: "Retail(RP)", align: "right" },
-      { key: "spd_gw_total", group: "SPD", label: "%Growth(Total)", align: "right" },
-      { key: "spd_gw_retail", group: "SPD", label: "%Growth(Retail)", align: "right", sep: true },
-      { key: "std_retail", group: "STD", label: "Retail", align: "right" },
-      { key: "std_gw_retail", group: "STD", label: "%Growth-(Retail)", align: "right", sep: true },
-      { key: "apc_retail", group: "APC", label: "Retail-(RP)", align: "right" },
-      { key: "apc_gw_retail", group: "APC", label: "%Growth-(Retail)", align: "right", sep: true },
-      { key: "gm_retail", group: "GM", label: "Retail-(%)", align: "right" },
-      { key: "gm_gap", group: "GM", label: "GAP(%)", align: "right", sep: true },
-      { key: "oos_o", group: "OOS", label: "O", align: "right" },
-      { key: "oos_f", group: "OOS", label: "F", align: "right" },
-      { key: "oos_m", group: "OOS", label: "M", align: "right" },
-      { key: "oos_b", group: "OOS", label: "B", align: "right" },
-      { key: "oos_total_ofmb", group: "OOS", label: "Total OFMB", align: "right" },
-      { key: "oos_item_aktif", group: "OOS", label: "Item Aktif OFMB", align: "right" },
-      { key: "oos_ofmb_pct", group: "OOS", label: "OFMB (%)", align: "right", sep: true },
-      { key: "so_selisih", group: "Koreksi SO", label: "Selisih (RP)", align: "right" },
-      { key: "so_total", group: "Koreksi SO", label: "Total (RP)", align: "right", sep: true },
-      { key: "dsi_ofmb", group: "DSI OH", label: "OFMB (Hari)", align: "right" },
-      { key: "dsi_all", group: "DSI OH", label: "All (Hari)", align: "right" },
-    ];
-
-    const state = {
-      storeId: "",
-      dateFrom: null, // { year, month (0-11), day }
-      dateTo: null,   // { year, month (0-11), day }
-      calendarTarget: "from", // "from" | "to"
-      calendarViewYear: 2026,
-      calendarViewMonth: 0,
-      calendarOpen: false,
-      viewMode: "modern", // "modern" | "original"
-      originalZoom: 1,
-      rawHtmlList: [],
-      parsed: null,
-    };
-
-    // =========================================================================
-    // NULL-SAFE DOM HELPERS
-    // =========================================================================
+    const WORKER_BASE_URL = "https://dailyperform.dandobrando26.workers.dev";
+    const DEFAULT_USER_ID = "23067884";
     const $ = (id) => document.getElementById(id);
 
-    function setText(id, text) {
-      const el = $(id);
-      if (el) el.textContent = text;
-    }
+    let lastTableEl = null;
 
-    function setHtml(id, html) {
-      const el = $(id);
-      if (el) el.innerHTML = html;
-    }
+    // Auto-uppercase Kode Toko
+    $("storeId").addEventListener("input", (e) => {
+      const pos = e.target.selectionStart;
+      e.target.value = e.target.value.toUpperCase();
+      try { e.target.setSelectionRange(pos, pos); } catch (_) {}
+    });
 
-    function toggleClass(id, cls, force) {
-      const el = $(id);
-      if (el) el.classList.toggle(cls, force);
-    }
+    // Dark / Light Mode toggle
+    $("btnTheme").addEventListener("click", () => {
+      const html = document.documentElement;
+      const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      html.setAttribute("data-theme", next);
+      $("btnTheme").textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+    });
 
-    function setDisabled(id, disabled) {
-      const el = $(id);
-      if (el) el.disabled = Boolean(disabled);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    let toastTimer = null;
-    function showToast(msg) {
-      setText("toastMessage", msg);
-      toggleClass("toastBox", "hidden", false);
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toggleClass("toastBox", "hidden", true), 3200);
-    }
-
-    // =========================================================================
-    // WIB DATE & INTERACTIVE INDONESIAN CALENDAR (PERIODE AWAL S/D AKHIR)
-    // =========================================================================
-    function getWibTodayObj() {
-      const now = new Date();
-      try {
-        const parts = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Asia/Jakarta",
-          day: "2-digit",
-          month: "2-digit",
-          year: "numeric",
-        }).formatToParts(now);
-        const day = parseInt(parts.find((p) => p.type === "day")?.value || "1", 10);
-        const month = parseInt(parts.find((p) => p.type === "month")?.value || "1", 10) - 1;
-        const year = parseInt(parts.find((p) => p.type === "year")?.value || "2026", 10);
-        return { year, month, day };
-      } catch (_) {
-        return { year: now.getFullYear(), month: now.getMonth(), day: now.getDate() };
-      }
-    }
-
-    function dateObjToTime(dObj) {
-      return new Date(dObj.year, dObj.month, dObj.day).getTime();
-    }
-
-    function dateObjToDmy(dObj) {
-      const dd = String(dObj.day).padStart(2, "0");
-      const mm = String(dObj.month + 1).padStart(2, "0");
-      return `${dd}-${mm}-${dObj.year}`;
-    }
-
-    function formatIndonesianDate(dObj) {
-      return `${dObj.day} ${BULAN_ID[dObj.month]} ${dObj.year}`;
-    }
-
-    function formatShortIdDate(dObj) {
-      const dd = String(dObj.day).padStart(2, "0");
-      return `${dd}-${BULAN_SHORT_ID[dObj.month]}-${dObj.year}`;
-    }
-
-    function parseRowDateToTime(str) {
-      const s = String(str || "").trim();
-      const m = s.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{2,4})$/);
-      if (m) {
-        const d = parseInt(m[1], 10);
-        const mo = parseInt(m[2], 10) - 1;
-        let y = parseInt(m[3], 10);
-        if (y < 100) y += 2000;
-        return new Date(y, mo, d).getTime();
-      }
-      const mYmd = s.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
-      if (mYmd) {
-        return new Date(parseInt(mYmd[1], 10), parseInt(mYmd[2], 10) - 1, parseInt(mYmd[3], 10)).getTime();
-      }
-      return null;
-    }
-
-    function updateDateTriggerLabels() {
-      if (state.dateFrom) setText("dateFromDisplayLabel", formatIndonesianDate(state.dateFrom));
-      if (state.dateTo) setText("dateToDisplayLabel", formatIndonesianDate(state.dateTo));
-    }
-
-    function toggleCalendarPopup(target = "from") {
-      if (state.calendarOpen && state.calendarTarget === target) {
-        closeCalendarPopup();
-      } else {
-        openCalendarPopup(target);
-      }
-    }
-
-    function openCalendarPopup(target = "from") {
-      state.calendarTarget = target === "to" ? "to" : "from";
-      state.calendarOpen = true;
-      const activeObj = state.calendarTarget === "to" ? (state.dateTo || state.dateFrom) : (state.dateFrom || state.dateTo);
-      if (activeObj) {
-        state.calendarViewYear = activeObj.year;
-        state.calendarViewMonth = activeObj.month;
-      }
-      setText("calendarTargetBadge", state.calendarTarget === "to" ? "Periode Akhir" : "Periode Awal");
-      renderCalendarGrid();
-      toggleClass("calendarPopup", "hidden", false);
-      const fromTrig = $("dateFromTrigger");
-      const toTrig = $("dateToTrigger");
-      if (fromTrig) fromTrig.setAttribute("aria-expanded", state.calendarTarget === "from" ? "true" : "false");
-      if (toTrig) toTrig.setAttribute("aria-expanded", state.calendarTarget === "to" ? "true" : "false");
-    }
-
-    function closeCalendarPopup() {
-      state.calendarOpen = false;
-      toggleClass("calendarPopup", "hidden", true);
-      const fromTrig = $("dateFromTrigger");
-      const toTrig = $("dateToTrigger");
-      if (fromTrig) fromTrig.setAttribute("aria-expanded", "false");
-      if (toTrig) toTrig.setAttribute("aria-expanded", "false");
-    }
-
-    function shiftCalendarMonth(delta) {
-      let m = state.calendarViewMonth + delta;
-      let y = state.calendarViewYear;
-      if (m < 0) {
-        m = 11;
-        y--;
-      } else if (m > 11) {
-        m = 0;
-        y++;
-      }
-      state.calendarViewMonth = m;
-      state.calendarViewYear = y;
-      renderCalendarGrid();
-    }
-
-    function selectCalendarDate(year, month, day) {
-      const chosen = { year, month, day };
-      const chosenTime = dateObjToTime(chosen);
-
-      if (state.calendarTarget === "to") {
-        state.dateTo = chosen;
-        if (state.dateFrom && dateObjToTime(state.dateFrom) > chosenTime) {
-          state.dateFrom = { ...chosen };
-        }
-      } else {
-        state.dateFrom = chosen;
-        if (state.dateTo && dateObjToTime(state.dateTo) < chosenTime) {
-          state.dateTo = { ...chosen };
-        }
-      }
-
-      updateDateTriggerLabels();
-      closeCalendarPopup();
-    }
-
-    function selectTodayDate() {
-      const today = getWibTodayObj();
-      selectCalendarDate(today.year, today.month, today.day);
-    }
-
-    function renderCalendarGrid() {
-      const y = state.calendarViewYear;
-      const m = state.calendarViewMonth;
-      setText("calendarMonthYear", `${BULAN_ID[m]} ${y}`);
-
-      const firstWeekday = new Date(y, m, 1).getDay();
-      const daysInMonth = new Date(y, m + 1, 0).getDate();
-      const today = getWibTodayObj();
-
-      const fromTime = state.dateFrom ? dateObjToTime(state.dateFrom) : null;
-      const toTime = state.dateTo ? dateObjToTime(state.dateTo) : null;
-      const activeObj = state.calendarTarget === "to" ? state.dateTo : state.dateFrom;
-
-      let html = "";
-      for (let i = 0; i < firstWeekday; i++) html += `<div></div>`;
-
-      for (let d = 1; d <= daysInMonth; d++) {
-        const cellTime = new Date(y, m, d).getTime();
-        const isSelected = activeObj && activeObj.year === y && activeObj.month === m && activeObj.day === d;
-        const inRange = fromTime !== null && toTime !== null && cellTime >= Math.min(fromTime, toTime) && cellTime <= Math.max(fromTime, toTime);
-        const isToday = today.year === y && today.month === m && today.day === d;
-
-        let cls = "h-8 w-8 mx-auto rounded-lg font-semibold flex items-center justify-center transition cursor-pointer ";
-        if (isSelected) {
-          cls += "bg-[#0f1e3d] text-white font-extrabold shadow-sm";
-        } else if (inRange) {
-          cls += "bg-emerald-100 text-emerald-900 font-bold hover:bg-emerald-200";
-        } else if (isToday) {
-          cls += "bg-sky-50 text-sky-700 border border-sky-300 font-extrabold hover:bg-sky-100";
-        } else {
-          cls += "text-slate-700 hover:bg-slate-100";
-        }
-
-        html += `<button type="button" onclick="selectCalendarDate(${y}, ${m}, ${d})" class="${cls}">${d}</button>`;
-      }
-
-      setHtml("calendarDaysGrid", html);
-    }
-
-    // =========================================================================
-    // MONTH RANGE BUILDER (API daily_performance RETURNS MONTHLY TABLE PER CALL)
-    // =========================================================================
-    function getMonthSampleDates(fromObj, toObj) {
-      const samples = [];
-      let y = fromObj.year;
-      let m = fromObj.month;
-      const endY = toObj.year;
-      const endM = toObj.month;
-
-      let guard = 0;
-      while ((y < endY || (y === endY && m <= endM)) && guard < 12) {
-        const day = (y === fromObj.year && m === fromObj.month) ? fromObj.day : 1;
-        samples.push({ year: y, month: m, day });
-        m++;
-        if (m > 11) {
-          m = 0;
-          y++;
-        }
-        guard++;
-      }
-      return samples;
-    }
-
-    // =========================================================================
-    // PARSER FOR ALFASTORE DAILY STORE PERFORMANCE (PRESERVES 22-COLUMN GRID)
-    // =========================================================================
-    function cleanCellText(el) {
-      return (el ? el.textContent : "").replace(/\s+/g, " ").trim();
-    }
-
-    function expandRowWithPositions(tr) {
-      const cells = Array.from(tr.children).filter((el) => el.tagName === "TD" || el.tagName === "TH");
-      const items = []; // { colStart, colSpan, text }
-      let colCursor = 0;
-      cells.forEach((cell) => {
-        const text = cleanCellText(cell);
-        const span = Math.max(1, parseInt(cell.getAttribute("colspan") || "1", 10) || 1);
-        if (text) {
-          items.push({ colStart: colCursor, colSpan: span, text });
-        }
-        colCursor += span;
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        $("panelParsed").classList.toggle("hidden", tab !== "parsed");
+        $("panelRaw").classList.toggle("hidden", tab !== "raw");
       });
-      return items;
+    });
+
+    // Zoom untuk iframe Format Asli Server
+    function setZoom(mode) {
+      const frame = $("rawFrame");
+      const container = $("iframeContainer");
+      if (mode === "fit") {
+        const availW = container.clientWidth || 1000;
+        const scale = Math.min(1, Math.max(0.5, availW / 1200));
+        frame.style.transform = `scale(${scale})`;
+        frame.style.width = `${100 / scale}%`;
+      } else {
+        frame.style.transform = `scale(${mode})`;
+        frame.style.width = `${100 / mode}%`;
+      }
     }
 
-    function isNegativeValue(val) {
-      const s = String(val ?? "").trim();
-      return /^-\s*\d/.test(s) || /^\(\s*\d[\d.,]*%?\s*\)$/.test(s);
+    // Default tanggal WIB: Periode Awal = tanggal 1 bulan berjalan, Periode Akhir = kemarin
+    function initDefaultDates() {
+      const wibNow = new Date(new Date().toLocaleString("en-US", { timeZone: "Asia/Jakarta" }));
+      const pad = (n) => String(n).padStart(2, "0");
+
+      const startYear = wibNow.getFullYear();
+      const startMonth = pad(wibNow.getMonth() + 1);
+      $("dateStart").value = `${startYear}-${startMonth}-01`;
+
+      const yesterday = new Date(wibNow);
+      yesterday.setDate(wibNow.getDate() - 1);
+      $("dateEnd").value = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
     }
 
-    function parseDailyPerformHtml(rawText, fallbackStoreId) {
-      const result = {
-        reportTitle: "DAILY STORE PERFORMANCE",
-        storeInfo: fallbackStoreId,
-        periodeServer: "",
-        tanggalCetak: formatShortIdDate(getWibTodayObj()),
-        halaman: "1",
-        dailyRows: [], // Array of 22-cell arrays
-        avgRow: null,  // 22-cell array
-        totalRow: null, // 22-cell array
-        rawFallbackLines: [],
-      };
-
-      const trimmed = (rawText || "").trim();
-      if (!trimmed) return result;
-
-      if (!/<(?:html|body|table|tr|div|span|td)/i.test(trimmed)) {
-        result.rawFallbackLines = trimmed.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-        return result;
-      }
-
-      const parser = new DOMParser();
-      const doc = parser.parseFromString(trimmed, "text/html");
-      const trs = Array.from(doc.querySelectorAll("tr"));
-
-      // 1. Extract metadata from top rows
-      for (const tr of trs.slice(0, 35)) {
-        const cells = Array.from(tr.children)
-          .filter((c) => c.tagName === "TD" || c.tagName === "TH")
-          .map((c) => cleanCellText(c))
-          .filter(Boolean);
-        if (!cells.length) continue;
-
-        for (let i = 0; i < cells.length; i++) {
-          const cell = cells[i];
-          const nextVal = () => {
-            const v = cells[i + 1] === ":" ? cells[i + 2] : cells[i + 1];
-            return v ? v.replace(/^:\s*/, "").trim() : "";
-          };
-
-          if (/^report\s*:?$/i.test(cell)) {
-            const v = nextVal();
-            if (v) result.reportTitle = v.toUpperCase();
-          } else if (/^report\s*:/i.test(cell)) {
-            const v = cell.replace(/^report\s*:\s*/i, "").trim();
-            if (v) result.reportTitle = v.toUpperCase();
-          }
-
-          if (/^toko\s*:?$/i.test(cell)) {
-            const v = nextVal();
-            if (v && !/^(cetak|halaman|periode)/i.test(v)) result.storeInfo = v;
-          } else if (/^toko\s*:/i.test(cell)) {
-            const v = cell.replace(/^toko\s*:\s*/i, "").trim();
-            if (v) result.storeInfo = v;
-          }
-
-          if (/^periode\s*:?$/i.test(cell)) {
-            const v = nextVal();
-            if (v) result.periodeServer = v;
-          } else if (/^periode\s*:/i.test(cell)) {
-            const v = cell.replace(/^periode\s*:\s*/i, "").trim();
-            if (v) result.periodeServer = v;
-          }
-
-          if (/^(?:cetak|tanggal\s*cetak|tgl\.?\s*cetak)\s*:?$/i.test(cell)) {
-            const v = nextVal();
-            if (v && !/^(halaman|page)/i.test(v)) result.tanggalCetak = v;
-          } else if (/^(?:cetak|tanggal\s*cetak|tgl\.?\s*cetak)\s*:/i.test(cell)) {
-            const v = cell.replace(/^(?:cetak|tanggal\s*cetak|tgl\.?\s*cetak)\s*:\s*/i, "").trim();
-            if (v) result.tanggalCetak = v;
-          }
-
-          if (/^halaman\s*:?$/i.test(cell)) {
-            const v = nextVal();
-            if (v) result.halaman = v;
-          }
-        }
-      }
-
-      // 2. Locate daily rows (DD/MM/YY) and capture exact JasperReports grid x-coordinates
-      const rawDailyPositioned = [];
-      let rawAvgPositioned = null;
-      let rawTotalPositioned = null;
-      let referenceGridCols = null; // Array of 22 colStart positions
-
-      for (const tr of trs) {
-        const posCells = expandRowWithPositions(tr);
-        if (!posCells.length) continue;
-
-        const firstText = posCells[0].text;
-
-        if (/^\d{1,2}[/-]\d{1,2}[/-]\d{2,4}$/.test(firstText) || /^\d{4}[/-]\d{1,2}[/-]\d{1,2}$/.test(firstText)) {
-          rawDailyPositioned.push(posCells);
-          if (!referenceGridCols && posCells.length === 22) {
-            referenceGridCols = posCells.map((c) => c.colStart);
-          }
-        } else if (/^avg$/i.test(firstText) && posCells.length >= 4) {
-          rawAvgPositioned = posCells;
-        } else if (/^total$/i.test(firstText) && posCells.length >= 2) {
-          rawTotalPositioned = posCells;
-        }
-      }
-
-      // Helper to align a positioned row onto the 22 official columns
-      const alignTo22 = (posCells, rowType) => {
-        if (!posCells || !posCells.length) return null;
-
-        // Exact 22 cells: direct 1-to-1 mapping
-        if (posCells.length === 22) {
-          return posCells.map((c) => c.text);
-        }
-
-        // Grid coordinate matching against reference 22-column daily row
-        if (referenceGridCols && referenceGridCols.length === 22) {
-          const out = new Array(22).fill("");
-          posCells.forEach((cell) => {
-            let bestIdx = 0;
-            let bestDist = Infinity;
-            for (let i = 0; i < 22; i++) {
-              const dist = Math.abs(cell.colStart - referenceGridCols[i]);
-              if (dist < bestDist) {
-                bestDist = dist;
-                bestIdx = i;
-              }
-            }
-            if (!out[bestIdx]) {
-              out[bestIdx] = cell.text;
-            } else {
-              // Find nearest empty slot if collision occurs
-              for (let offset = 1; offset < 22; offset++) {
-                if (bestIdx + offset < 22 && !out[bestIdx + offset]) {
-                  out[bestIdx + offset] = cell.text;
-                  break;
-                }
-                if (bestIdx - offset >= 0 && !out[bestIdx - offset]) {
-                  out[bestIdx - offset] = cell.text;
-                  break;
-                }
-              }
-            }
-          });
-          return out;
-        }
-
-        // Semantic fallback for AVG (20 values: 0..17 + 20..21) and TOTAL (0,1,2,5,7,18/19)
-        const out = new Array(22).fill("");
-        const texts = posCells.map((c) => c.text);
-        if (rowType === "avg" && texts.length === 20) {
-          for (let i = 0; i < 18; i++) out[i] = texts[i];
-          out[20] = texts[18];
-          out[21] = texts[19];
-          return out;
-        }
-        if (rowType === "total") {
-          out[0] = texts[0] || "TOTAL";
-          if (texts[1]) out[1] = texts[1];
-          if (texts[2]) out[2] = texts[2];
-          if (texts[3]) out[5] = texts[3];
-          if (texts[4]) out[7] = texts[4];
-          if (texts[5]) out[19] = texts[5];
-          return out;
-        }
-
-        for (let i = 0; i < Math.min(22, texts.length); i++) out[i] = texts[i];
-        return out;
-      };
-
-      result.dailyRows = rawDailyPositioned.map((pc) => alignTo22(pc, "daily")).filter(Boolean);
-      if (rawAvgPositioned) result.avgRow = alignTo22(rawAvgPositioned, "avg");
-      if (rawTotalPositioned) result.totalRow = alignTo22(rawTotalPositioned, "total");
-
-      const fullText = (doc.body ? doc.body.innerText || doc.body.textContent : "") || "";
-      result.rawFallbackLines = fullText.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
-
-      return result;
+    function isoToDmy(iso) {
+      if (!iso || !iso.includes("-")) return iso;
+      const [y, m, d] = iso.split("-");
+      return `${d}-${m}-${y}`;
     }
 
-    // =========================================================================
-    // FETCH DAILY PERFORMANCE FROM CLOUDFLARE WORKER
-    // =========================================================================
-    async function handleFetchReport(e) {
-      if (e) e.preventDefault();
+    function isNegativeCell(text) {
+      const s = (text || "").trim();
+      return /^-\s*\d/.test(s);
+    }
 
-      const inputEl = $("storeIdInput");
-      const storeId = (inputEl ? inputEl.value : "").trim().toUpperCase();
-      if (!storeId) {
-        if (inputEl) inputEl.focus();
-        showToast("Silakan masukkan Kode Toko terlebih dahulu.");
+    function showStatus(msg, isError = false) {
+      const box = $("statusBox");
+      box.className = isError
+        ? "notice-error rounded-xl px-4 py-3 text-sm mb-3"
+        : "notice-warn rounded-xl px-4 py-3 text-sm mb-3";
+      box.innerHTML = msg;
+      box.classList.remove("hidden");
+    }
+
+    function clearStatus() {
+      $("statusBox").classList.add("hidden");
+    }
+
+    function setLoading(isLoading) {
+      $("btnSubmit").disabled = isLoading;
+      $("submitSpinner").classList.toggle("hidden", !isLoading);
+      $("submitText").textContent = isLoading ? "Memuat..." : "Tarik Laporan";
+    }
+
+    // Header resmi 22 kolom bertingkat Daily Store Performance
+    function createOfficialThead() {
+      const thead = document.createElement("thead");
+      thead.innerHTML = `
+        <tr>
+          <th rowspan="2">Tgl</th>
+          <th colspan="4">SPD</th>
+          <th colspan="2">STD</th>
+          <th colspan="2">APC</th>
+          <th colspan="2">GM</th>
+          <th colspan="7">OOS</th>
+          <th colspan="2">Koreksi SO</th>
+          <th colspan="2">DSI OH</th>
+        </tr>
+        <tr>
+          <th>Total(RP)</th>
+          <th>Retail(RP)</th>
+          <th>%Growth(Total)</th>
+          <th>%Growth(Retail)</th>
+          <th>Retail</th>
+          <th>%Growth(Retail)</th>
+          <th>Retail-(RP)</th>
+          <th>%Growth(Retail)</th>
+          <th>Retail-(%)</th>
+          <th>GAP(%)</th>
+          <th>O</th>
+          <th>F</th>
+          <th>M</th>
+          <th>B</th>
+          <th>Total OFMB</th>
+          <th>Item Aktif OFMB</th>
+          <th>OFMB(%)</th>
+          <th>Selisih(RP)</th>
+          <th>Total(RP)</th>
+          <th>OFMB(Hari)</th>
+          <th>All(Hari)</th>
+        </tr>
+      `;
+      return thead;
+    }
+
+    // Ekstrak metadata header (Report, Toko, Periode, Cetak, Halaman)
+    function extractMetadata(doc) {
+      const meta = {};
+      const keys = ["Report", "Toko", "Periode", "Cetak", "Halaman"];
+      const allText = (doc.body ? doc.body.innerText : "") || "";
+      keys.forEach((k) => {
+        const re = new RegExp(`${k}\\s*:\\s*([^\\n]+)`, "i");
+        const m = allText.match(re);
+        if (m && m[1]) meta[k] = m[1].trim();
+      });
+      return meta;
+    }
+
+    function renderMetadataCard(meta) {
+      const card = $("reportMetaCard");
+      const entries = Object.entries(meta).filter(([, v]) => v);
+      if (entries.length === 0) {
+        card.classList.add("hidden");
+        return;
+      }
+      card.innerHTML = entries
+        .map(
+          ([k, v]) =>
+            `<div class="flex gap-2"><span class="font-bold w-20 shrink-0" style="color:var(--muted);">${k}</span><span>: ${v}</span></div>`
+        )
+        .join("");
+      card.classList.remove("hidden");
+    }
+
+    // Render KPI Cards langsung dari baris AVG dan TOTAL asli
+    function renderKpiCards(avgCells, totalCells) {
+      const strip = $("kpiStrip");
+      if ((!avgCells || avgCells.length < 22) && (!totalCells || totalCells.length < 3)) {
+        strip.classList.add("hidden");
         return;
       }
 
-      closeCalendarPopup();
+      const getText = (arr, idx) => (arr && arr[idx] ? arr[idx].trim() : "-");
 
-      const fromShort = formatShortIdDate(state.dateFrom);
-      const toShort = formatShortIdDate(state.dateTo);
-      const periodLabel = `${fromShort} s/d ${toShort}`;
-      const monthSamples = getMonthSampleDates(state.dateFrom, state.dateTo);
+      const items = [
+        { label: "Avg SPD (Retail)", value: getText(avgCells, 2), sub: `Growth ${getText(avgCells, 4)}%` },
+        { label: "Total SPD", value: getText(totalCells, 1), sub: `Retail ${getText(totalCells, 2)}` },
+        { label: "Avg STD", value: getText(avgCells, 5), sub: `Total ${getText(totalCells, 5)}` },
+        { label: "Avg APC", value: getText(avgCells, 7), sub: `Growth ${getText(avgCells, 8)}%` },
+        { label: "Avg GM (%)", value: `${getText(avgCells, 9)}%`, sub: `GAP ${getText(avgCells, 10)}%` },
+        { label: "Avg OFMB / DSI OH", value: `${getText(avgCells, 17)}%`, sub: `DSI ${getText(avgCells, 20)} / ${getText(avgCells, 21)} Hr` },
+      ];
 
-      state.storeId = storeId;
-      state.rawHtmlList = [];
-      state.parsed = null;
+      strip.innerHTML = items
+        .map(
+          (item) => `
+          <div class="kpi-card rounded-xl p-3">
+            <div class="text-[11px] font-bold uppercase tracking-wide" style="color:var(--muted);">${item.label}</div>
+            <div class="text-base sm:text-lg font-extrabold mt-0.5 truncate" title="${item.value}">${item.value}</div>
+            <div class="text-[11px] mt-0.5 truncate" style="color:var(--muted);">${item.sub}</div>
+          </div>
+        `
+        )
+        .join("");
+      strip.classList.remove("hidden");
+    }
 
-      // Loading UI
-      setDisabled("submitBtn", true);
-      toggleClass("submitIcon", "hidden", true);
-      toggleClass("submitSpinner", "hidden", false);
-      setText("submitBtnText", "Memuat...");
-      toggleClass("emptyStateSection", "hidden", true);
-      toggleClass("errorSection", "hidden", true);
-      toggleClass("workspaceSection", "hidden", true);
-      toggleClass("loadingSection", "hidden", false);
-      setText("loadingHint", `Mengambil Daily Store Performance toko ${storeId} (${periodLabel})...`);
+    /**
+     * Parser tangguh untuk HTML Alfastore:
+     * Menangani kasus server mengirim baris <tr>...</tr> tanpa pembungkus <table>.
+     */
+    function parseServerHtml(rawHtml) {
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(rawHtml || "", "text/html");
+      const meta = extractMetadata(doc);
 
-      try {
-        const fromDmyAll = dateObjToDmy(state.dateFrom);
-        const toDmyAll = dateObjToDmy(state.dateTo);
+      const candidateTables = Array.from(doc.querySelectorAll("table"));
+      let allRows = [];
 
-        const fetchedResults = await Promise.all(
-          monthSamples.map(async (sampleObj) => {
-            const dmy = dateObjToDmy(sampleObj);
-            const url =
-              `${WORKER_URL}/?storeId=${encodeURIComponent(storeId)}` +
-              `&date=${encodeURIComponent(dmy)}` +
-              `&periode1=${encodeURIComponent(fromDmyAll)}` +
-              `&periode2=${encodeURIComponent(toDmyAll)}`;
-            const res = await fetch(url, { method: "GET" });
-            const txt = await res.text();
-            if (!res.ok) {
-              throw new Error(`Server merespons status ${res.status} untuk tanggal ${dmy}.`);
-            }
-            const parsed = parseDailyPerformHtml(txt, storeId);
-            return { dmy, rawText: txt, parsed };
-          })
-        );
+      if (candidateTables.length > 0) {
+        candidateTables.sort((a, b) => b.querySelectorAll("tr").length - a.querySelectorAll("tr").length);
+        allRows = Array.from(candidateTables[0].querySelectorAll("tr"));
+      } else if (/<tr[\s>]/i.test(rawHtml || "")) {
+        // Wrap bare <tr> rows in <table><tbody>...</tbody></table> before parsing
+        const bodyMatch = (rawHtml || "").match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+        const bodyContent = bodyMatch ? bodyMatch[1] : rawHtml;
+        const wrappedDoc = parser.parseFromString(`<table><tbody>${bodyContent}</tbody></table>`, "text/html");
+        allRows = Array.from(wrappedDoc.querySelectorAll("tr"));
+      }
 
-        const validResponses = fetchedResults.filter((r) => r.rawText && r.rawText.trim().length > 20);
-        if (!validResponses.length) {
-          throw new Error(`Data Daily Performance kosong untuk toko ${storeId} pada periode ${periodLabel}.`);
+      if (allRows.length === 0) {
+        return { table: null, meta, dailyRowCount: 0, isZeroOnly: false, avgCells: null, totalCells: null };
+      }
+
+      const cleanTable = document.createElement("table");
+      cleanTable.className = "report-table";
+
+      // Gunakan header <th> asli jika ada; jika tidak, injeksi header resmi 22 kolom
+      const thRows = allRows.filter((tr) => {
+        const cells = Array.from(tr.children).filter((el) => el.tagName === "TH" || el.tagName === "TD");
+        return cells.length > 0 && cells.every((c) => c.tagName === "TH");
+      });
+
+      if (thRows.length > 0) {
+        const nativeThead = document.createElement("thead");
+        thRows.forEach((tr) => nativeThead.appendChild(tr.cloneNode(true)));
+        cleanTable.appendChild(nativeThead);
+      } else {
+        cleanTable.appendChild(createOfficialThead());
+      }
+
+      const tbody = document.createElement("tbody");
+      let dailyRowCount = 0;
+      let nonZeroFound = false;
+      let avgCells = null;
+      let totalCells = null;
+
+      allRows.forEach((tr) => {
+        const cells = Array.from(tr.children).filter((el) => el.tagName === "TH" || el.tagName === "TD");
+        if (cells.length === 0) return;
+
+        const isPureHeader = cells.every((c) => c.tagName === "TH");
+        if (isPureHeader) return;
+
+        const firstText = (cells[0].textContent || "").trim();
+        const upperFirst = firstText.toUpperCase();
+        const isAvg = upperFirst === "AVG";
+        const isTotal = upperFirst === "TOTAL" || upperFirst.startsWith("TOTAL");
+        const isSummary = isAvg || isTotal;
+        const isDailyDate = /^\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4}$/.test(firstText);
+
+        if (isAvg) avgCells = cells.map((c) => c.textContent || "");
+        if (isTotal && !totalCells) totalCells = cells.map((c) => c.textContent || "");
+        if (isDailyDate) dailyRowCount++;
+
+        const clonedTr = tr.cloneNode(true);
+        if (isSummary) {
+          clonedTr.classList.add("row-summary");
+        } else {
+          const digits = cells
+            .slice(1)
+            .map((c) => (c.textContent || "").replace(/[^\d]/g, ""))
+            .join("");
+          if (/[1-9]/.test(digits)) nonZeroFound = true;
         }
 
-        // Merge daily rows across fetched months and filter strictly to [dateFrom, dateTo]
-        const fromTime = dateObjToTime(state.dateFrom);
-        const toTime = dateObjToTime(state.dateTo);
-        const seenDates = new Set();
-        const allDailyRows = [];
-        let filteredDailyRows = [];
-
-        validResponses.forEach((item) => {
-          item.parsed.dailyRows.forEach((row) => {
-            const tglKey = row[0];
-            if (seenDates.has(tglKey)) return;
-            seenDates.add(tglKey);
-            allDailyRows.push(row);
-
-            const t = parseRowDateToTime(tglKey);
-            if (t !== null && t >= fromTime && t <= toTime) {
-              filteredDailyRows.push(row);
-            }
-          });
+        // Pewarnaan halus untuk nilai negatif
+        Array.from(clonedTr.querySelectorAll("td")).forEach((td, idx) => {
+          if (idx > 0 && isNegativeCell(td.textContent)) {
+            td.classList.add("val-negative");
+          }
         });
 
-        // Sort chronologically
-        filteredDailyRows.sort((a, b) => (parseRowDateToTime(a[0]) || 0) - (parseRowDateToTime(b[0]) || 0));
+        tbody.appendChild(clonedTr);
+      });
 
-        // If user picked a single month and all rows are inside range (or filter returned empty due to date mismatch),
-        // keep server's original AVG & TOTAL rows
-        const primary = validResponses[0].parsed;
-        const isSingleMonth = validResponses.length === 1;
-        const rowsToShow = filteredDailyRows.length > 0 ? filteredDailyRows : allDailyRows;
+      cleanTable.appendChild(tbody);
+      const isZeroOnly = dailyRowCount === 0 && !nonZeroFound;
 
-        state.rawHtmlList = validResponses.map((r) => r.rawText);
-        state.parsed = {
-          reportTitle: primary.reportTitle || "DAILY STORE PERFORMANCE",
-          storeInfo: primary.storeInfo || storeId,
-          periodeLabel: periodLabel,
-          tanggalCetak: primary.tanggalCetak || formatShortIdDate(getWibTodayObj()),
-          halaman: primary.halaman || "1",
-          dailyRows: rowsToShow,
-          avgRow: isSingleMonth ? primary.avgRow : null,
-          totalRow: isSingleMonth ? primary.totalRow : null,
-          rawFallbackLines: primary.rawFallbackLines,
-        };
+      return { table: cleanTable, meta, dailyRowCount, isZeroOnly, avgCells, totalCells };
+    }
 
-        // Update Header & Metadata UI
-        setText("headerStoreBadge", storeId);
-        toggleClass("headerStoreBadge", "hidden", false);
-        setText("headerSubText", state.parsed.storeInfo);
-        setText("metaReportTitle", state.parsed.reportTitle);
-        setText("metaStoreLine", state.parsed.storeInfo);
-        setText("metaPeriode", periodLabel);
-        setText("metaTanggalCetak", state.parsed.tanggalCetak);
-        setText("metaHalaman", state.parsed.halaman);
+    // Pencarian cepat di tabel
+    $("searchInput").addEventListener("input", (e) => {
+      if (!lastTableEl) return;
+      const q = e.target.value.trim().toLowerCase();
+      Array.from(lastTableEl.querySelectorAll("tbody tr")).forEach((tr) => {
+        if (!q || tr.classList.contains("row-summary")) {
+          tr.style.display = "";
+          return;
+        }
+        const match = (tr.textContent || "").toLowerCase().includes(q);
+        tr.style.display = match ? "" : "none";
+      });
+    });
 
-        const searchEl = $("tableSearchInput");
-        if (searchEl) searchEl.value = "";
+    // Ekspor CSV (UTF-8 BOM)
+    function exportTableToCsv(tableEl, filename) {
+      const rows = Array.from(tableEl.querySelectorAll("tr"));
+      const csv = rows
+        .map((tr) =>
+          Array.from(tr.querySelectorAll("th, td"))
+            .map((c) => {
+              const txt = (c.textContent || "").replace(/\s+/g, " ").trim().replace(/"/g, '""');
+              return `"${txt}"`;
+            })
+            .join(",")
+        )
+        .join("\n");
 
-        renderKpiCards();
-        renderModernTable();
-        renderOriginalFrame();
+      const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
 
-        setViewMode("modern");
+    $("btnCsv").addEventListener("click", () => {
+      if (!lastTableEl) return;
+      const store = $("storeId").value.trim().toUpperCase();
+      exportTableToCsv(lastTableEl, `DailyPerform_${store}_${$("dateStart").value}_${$("dateEnd").value}.csv`);
+    });
 
-        toggleClass("workspaceSection", "hidden", false);
-        if (rowsToShow.length > 0) {
-          showToast(`Daily Perform ${storeId} (${rowsToShow.length} hari) berhasil dimuat.`);
+    $("btnPrint").addEventListener("click", () => window.print());
+
+    // Submit form & fetch ke Cloudflare Worker
+    $("filterForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      clearStatus();
+
+      const storeId = $("storeId").value.trim().toUpperCase();
+      let startIso = $("dateStart").value;
+      let endIso = $("dateEnd").value;
+
+      if (!storeId) {
+        showStatus("Kode Toko wajib diisi.", true);
+        return;
+      }
+
+      // Auto-swap jika Periode Awal > Periode Akhir
+      if (startIso > endIso) {
+        [startIso, endIso] = [endIso, startIso];
+        $("dateStart").value = startIso;
+        $("dateEnd").value = endIso;
+      }
+
+      const dmyStart = isoToDmy(startIso);
+      const dmyEnd = isoToDmy(endIso);
+      const apiUrl = `${WORKER_BASE_URL}/?storeId=${encodeURIComponent(storeId)}&userId=${encodeURIComponent(DEFAULT_USER_ID)}&periode1=${encodeURIComponent(dmyStart)}&periode2=${encodeURIComponent(dmyEnd)}`;
+      const rawUrl = `${apiUrl}&format=raw`;
+
+      setLoading(true);
+      $("parsedPlaceholder").classList.add("hidden");
+      $("kpiStrip").classList.add("hidden");
+      $("reportMetaCard").classList.add("hidden");
+      $("tableWrap").classList.add("hidden");
+      $("metaBar").classList.add("hidden");
+      $("searchInput").classList.add("hidden");
+      $("searchInput").value = "";
+      $("btnCsv").classList.add("hidden");
+      $("btnPrint").classList.add("hidden");
+      $("btnOpenRaw").href = rawUrl;
+      $("btnOpenRaw").classList.remove("hidden");
+
+      const clientStart = performance.now();
+
+      try {
+        const res = await fetch(apiUrl);
+        const contentType = res.headers.get("content-type") || "";
+        const headerMs = res.headers.get("X-Upstream-Ms");
+        let payload;
+
+        if (contentType.includes("application/json")) {
+          payload = await res.json();
         } else {
-          showToast(`Server mengembalikan 0 baris harian untuk toko ${storeId} pada periode ini.`);
+          const text = await res.text();
+          payload = {
+            ok: res.ok,
+            status: res.status,
+            upstreamMs: headerMs ? Number(headerMs) : Math.round(performance.now() - clientStart),
+            targetUrl: res.headers.get("X-Target-Url") || apiUrl,
+            contentType,
+            length: text.length,
+            raw: text,
+          };
+        }
+
+        const rawText = payload.raw || "";
+        const respMs = payload.upstreamMs != null ? `${payload.upstreamMs} ms` : `${Math.round(performance.now() - clientStart)} ms`;
+
+        // Panel diagnostik
+        $("debugBox").classList.remove("hidden");
+        $("debugMeta").innerHTML =
+          `HTTP Status: <b>${payload.status ?? res.status}</b> | ` +
+          `Waktu Respons: <b>${respMs}</b> | ` +
+          `Content-Type: <b>${payload.contentType || "-"}</b> | ` +
+          `Panjang: <b>${payload.length ?? rawText.length}</b> karakter<br>` +
+          `Target URL: <code class="break-all">${payload.targetUrl || apiUrl}</code>`;
+        $("debugRaw").textContent = rawText.slice(0, 3000) || "(Respons kosong)";
+
+        // Tab Format Asli Server
+        $("rawFrame").srcdoc = rawText || "<p style='font-family:sans-serif;padding:16px'>Respons kosong dari server.</p>";
+
+        if (!res.ok) {
+          showStatus(
+            `Gagal mengambil data dari server (HTTP ${payload.status ?? res.status}). Silakan cek panel <b>Diagnostik Respons Server</b> di bawah.`,
+            true
+          );
+          return;
+        }
+
+        const parsed = parseServerHtml(rawText);
+        renderMetadataCard(parsed.meta);
+
+        if (!parsed.table) {
+          showStatus(
+            "Server tidak mengembalikan tabel HTML. Silakan cek tab <b>Format Asli Server</b> atau <b>Diagnostik Respons Server</b>."
+          );
+          return;
+        }
+
+        $("tableWrap").innerHTML = "";
+        $("tableWrap").appendChild(parsed.table);
+        $("tableWrap").classList.remove("hidden");
+        lastTableEl = parsed.table;
+
+        $("searchInput").classList.remove("hidden");
+        $("btnCsv").classList.remove("hidden");
+        $("btnPrint").classList.remove("hidden");
+
+        $("metaBar").innerHTML = `
+          <span>Toko: <b>${storeId}</b></span>
+          <span>Periode: <b>${dmyStart} s/d ${dmyEnd}</b></span>
+          <span>Jumlah Baris Harian: <b>${parsed.dailyRowCount}</b></span>
+          <span>Waktu Respons: <b>${respMs}</b></span>
+        `;
+        $("metaBar").classList.remove("hidden");
+
+        if (parsed.isZeroOnly) {
+          showStatus(
+            `Server merespons normal (HTTP ${payload.status ?? res.status}), tetapi mengembalikan <b>data kosong (AVG 0 / TOTAL 0)</b> untuk toko <b>${storeId}</b> pada periode <b>${dmyStart} s/d ${dmyEnd}</b>. Tidak ada data dummy yang ditampilkan.`
+          );
+        } else {
+          renderKpiCards(parsed.avgCells, parsed.totalCells);
         }
       } catch (err) {
-        setText("errorMessage", err.message || "Terjadi kesalahan saat menarik data dari server.");
-        toggleClass("errorSection", "hidden", false);
+        showStatus(`Koneksi ke Cloudflare Worker gagal: ${err.message}`, true);
       } finally {
-        toggleClass("loadingSection", "hidden", true);
-        setDisabled("submitBtn", false);
-        toggleClass("submitIcon", "hidden", false);
-        toggleClass("submitSpinner", "hidden", true);
-        setText("submitBtnText", "Tampilkan");
+        setLoading(false);
       }
-    }
+    });
 
-    // =========================================================================
-    // KPI HIGHLIGHTS & 22-COLUMN MATRIX TABLE RENDERER
-    // =========================================================================
-    function renderKpiCards() {
-      const p = state.parsed;
-      if (!p || (!p.avgRow && !p.totalRow)) {
-        toggleClass("kpiGrid", "hidden", true);
-        setHtml("kpiGrid", "");
-        return;
-      }
-
-      const avg = p.avgRow || [];
-      const tot = p.totalRow || [];
-
-      const cards = [
-        { label: "Total SPD (Rp)", value: tot[1] || avg[1] || "-", sub: avg[1] ? `AVG: ${avg[1]}` : "" },
-        { label: "AVG %Growth SPD", value: avg[3] ? `${avg[3]}%` : "-", sub: avg[4] ? `Retail: ${avg[4]}%` : "", checkNeg: avg[3] },
-        { label: "Total STD (Struk)", value: tot[5] || "-", sub: avg[5] ? `AVG: ${avg[5]}/hari` : "" },
-        { label: "AVG APC (Rp)", value: avg[7] || "-", sub: avg[8] ? `Growth: ${avg[8]}%` : "", checkNeg: avg[8] },
-        { label: "AVG GM Retail", value: avg[9] ? `${avg[9]}%` : "-", sub: avg[10] ? `GAP: ${avg[10]}%` : "", checkNeg: avg[10] },
-        { label: "AVG OOS OFMB", value: avg[17] ? `${avg[17]}%` : "-", sub: avg[21] ? `DSI All: ${avg[21]} Hari` : "" },
-      ].filter((c) => c.value && c.value !== "-");
-
-      if (!cards.length) {
-        toggleClass("kpiGrid", "hidden", true);
-        return;
-      }
-
-      const html = cards
-        .map((c) => {
-          const isNeg = c.checkNeg && isNegativeValue(c.checkNeg);
-          const valCls = isNeg ? "text-rose-600" : "text-slate-900";
-          return `
-            <div class="rounded-xl bg-slate-50 border border-slate-200/90 p-3 space-y-0.5">
-              <p class="text-[10.5px] font-bold uppercase tracking-wider text-slate-500 truncate">${escapeHtml(c.label)}</p>
-              <p class="text-sm sm:text-base font-extrabold mono ${valCls} truncate">${escapeHtml(c.value)}</p>
-              ${c.sub ? `<p class="text-[10.5px] font-semibold text-slate-500 mono truncate">${escapeHtml(c.sub)}</p>` : ""}
-            </div>
-          `;
-        })
-        .join("");
-
-      setHtml("kpiGrid", html);
-      toggleClass("kpiGrid", "hidden", false);
-    }
-
-    function renderModernTable() {
-      const p = state.parsed;
-      if (!p) return;
-
-      const q = ($("tableSearchInput")?.value || "").trim().toLowerCase();
-      const filteredDaily = q
-        ? p.dailyRows.filter((row) => row.some((c) => String(c || "").toLowerCase().includes(q)))
-        : p.dailyRows;
-
-      // Jika server Alfastore mengembalikan 0 baris harian (hanya AVG 0 / TOTAL 0)
-      if (!p.dailyRows.length) {
-        setHtml(
-          "modernViewContainer",
-          `
-            <div class="py-12 px-6 text-center space-y-3 bg-amber-50/40">
-              <div class="w-11 h-11 mx-auto rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M12 2a10 10 0 100 20 10 10 0 000-20z" />
-                </svg>
-              </div>
-              <h3 class="text-sm font-extrabold text-slate-900">Server Mengembalikan Data Kosong (0 Baris Harian)</h3>
-              <p class="text-xs text-slate-600 max-w-md mx-auto leading-relaxed">
-                API Alfastore tidak memiliki data Daily Store Performance untuk toko <strong>${escapeHtml(state.storeId)}</strong> pada periode <strong>${escapeHtml(p.periodeLabel)}</strong> (server hanya mengirim <code>AVG 0 / TOTAL 0</code>).
-              </p>
-              <p class="text-[11px] text-slate-500">
-                Pastikan Worker <strong>daily-perform</strong> sudah di-deploy dengan kode terbaru, lalu cek ulang kode toko &amp; bulan/tanggal yang memiliki transaksi (contoh uji API: toko <strong>M604</strong> pada <strong>29 April 2026</strong> atau toko <strong>2GAH</strong> pada <strong>Desember 2026</strong>).
-              </p>
-            </div>
-          `
-        );
-        return;
-      }
-
-      if (!filteredDaily.length) {
-        setHtml(
-          "modernViewContainer",
-          `<div class="py-12 text-center text-xs sm:text-sm text-slate-400 font-semibold">Tidak ada baris yang cocok dengan pencarian.</div>`
-        );
-        return;
-      }
-
-      const buildRowHtml = (cells, rowCls) => {
-        const tds = OFFICIAL_COLUMNS.map((col, idx) => {
-          const val = cells[idx] ?? "";
-          const neg = idx > 0 && isNegativeValue(val);
-          let cls = idx === 0 ? "sticky-col text-left mono " : "text-right mono ";
-          if (col.sep) cls += "group-sep ";
-          if (neg) cls += "text-rose-600 font-bold ";
-          else if (idx > 0 && !rowCls) cls += "text-slate-800 ";
-          return `<td class="${cls.trim()}">${escapeHtml(val)}</td>`;
-        }).join("");
-        return `<tr class="${rowCls}">${tds}</tr>`;
-      };
-
-      let tbodyHtml = filteredDaily.map((row) => buildRowHtml(row, "")).join("");
-
-      if (!q) {
-        if (p.avgRow) tbodyHtml += buildRowHtml(p.avgRow, "avg-row");
-        if (p.totalRow) tbodyHtml += buildRowHtml(p.totalRow, "total-row");
-      }
-
-      const tableHtml = `
-        <div class="perf-table-wrap">
-          <table class="perf-table">
-            <thead>
-              <tr class="group-row">
-                <th rowspan="2" class="sticky-col group-sep text-center align-middle">Tgl</th>
-                <th colspan="4" class="group-sep">SPD</th>
-                <th colspan="2" class="group-sep">STD</th>
-                <th colspan="2" class="group-sep">APC</th>
-                <th colspan="2" class="group-sep">GM</th>
-                <th colspan="7" class="group-sep">OOS</th>
-                <th colspan="2" class="group-sep">Koreksi SO</th>
-                <th colspan="2">DSI OH</th>
-              </tr>
-              <tr class="sub-row">
-                <th class="text-right">Total(RP)</th>
-                <th class="text-right">Retail(RP)</th>
-                <th class="text-right">%Growth<br/>(Total)</th>
-                <th class="text-right group-sep">%Growth<br/>(Retail)</th>
-                <th class="text-right">Retail</th>
-                <th class="text-right group-sep">%Growth-<br/>(Retail)</th>
-                <th class="text-right">Retail-<br/>(RP)</th>
-                <th class="text-right group-sep">%Growth-<br/>(Retail)</th>
-                <th class="text-right">Retail-<br/>(%)</th>
-                <th class="text-right group-sep">GAP(%)</th>
-                <th class="text-right">O</th>
-                <th class="text-right">F</th>
-                <th class="text-right">M</th>
-                <th class="text-right">B</th>
-                <th class="text-right">Total<br/>OFMB</th>
-                <th class="text-right">Item Aktif<br/>OFMB</th>
-                <th class="text-right group-sep">OFMB<br/>(%)</th>
-                <th class="text-right">Selisih<br/>(RP)</th>
-                <th class="text-right group-sep">Total<br/>(RP)</th>
-                <th class="text-right">OFMB<br/>(Hari)</th>
-                <th class="text-right">All<br/>(Hari)</th>
-              </tr>
-            </thead>
-            <tbody>${tbodyHtml}</tbody>
-          </table>
-        </div>
-      `;
-
-      setHtml("modernViewContainer", tableHtml);
-    }
-
-    // =========================================================================
-    // ORIGINAL SERVER FORMAT VIEWER + FIT / ZOOM CONTROLS
-    // =========================================================================
-    function renderOriginalFrame() {
-      const frame = $("originalReportFrame");
-      if (!frame || !state.rawHtmlList.length) return;
-
-      const safeCombined = state.rawHtmlList
-        .map((raw) => raw.replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, ""))
-        .join(`<hr style="margin:24px 0;border:0;border-top:2px dashed #cbd5e1;" />`);
-
-      if (/<(?:html|body|table|tr|div)/i.test(safeCombined)) {
-        frame.srcdoc = safeCombined;
-      } else {
-        frame.srcdoc = `<!DOCTYPE html><html><body style="font-family:monospace;padding:16px;font-size:12px;white-space:pre-wrap;">${escapeHtml(safeCombined)}</body></html>`;
-      }
-
-      state.originalZoom = 1;
-      applyOriginalZoom();
-    }
-
-    function applyOriginalZoom() {
-      const frame = $("originalReportFrame");
-      if (!frame) return;
-      const z = Math.max(0.4, Math.min(1.5, state.originalZoom));
-      state.originalZoom = z;
-      frame.style.transform = `scale(${z})`;
-      frame.style.width = `${(100 / z).toFixed(2)}%`;
-      frame.style.minHeight = `${Math.round(620 / z)}px`;
-      setText("zoomPercentLabel", `${Math.round(z * 100)}%`);
-    }
-
-    function stepOriginalZoom(delta) {
-      state.originalZoom = Math.round((state.originalZoom + delta) * 10) / 10;
-      applyOriginalZoom();
-    }
-
-    function setOriginalZoom(mode) {
-      if (mode === "fit") {
-        const vp = $("rawServerViewport");
-        const vpWidth = vp ? vp.clientWidth : 1000;
-        // JasperReports Daily Performance width is ~1120px
-        state.originalZoom = Math.min(1, Math.max(0.45, Math.floor((vpWidth / 1140) * 100) / 100));
-        applyOriginalZoom();
-      }
-    }
-
-    function setViewMode(mode) {
-      state.viewMode = mode;
-      const btnMod = $("btnModeModern");
-      const btnOrig = $("btnModeOriginal");
-
-      if (mode === "modern") {
-        if (btnMod) btnMod.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition cursor-pointer";
-        if (btnOrig) btnOrig.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
-        toggleClass("modernViewContainer", "hidden", false);
-        toggleClass("originalViewContainer", "hidden", true);
-        toggleClass("searchFilterWrap", "hidden", false);
-        toggleClass("zoomControlsWrap", "hidden", true);
-      } else {
-        if (btnOrig) btnOrig.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm transition cursor-pointer";
-        if (btnMod) btnMod.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition cursor-pointer";
-        toggleClass("modernViewContainer", "hidden", true);
-        toggleClass("originalViewContainer", "hidden", false);
-        toggleClass("searchFilterWrap", "hidden", true);
-        toggleClass("zoomControlsWrap", "hidden", false);
-      }
-    }
-
-    // =========================================================================
-    // EXPORT EXCEL (.XLSX) & PDF (A4 LANDSCAPE)
-    // =========================================================================
-    function exportExcel() {
-      if (typeof XLSX === "undefined") {
-        showToast("Library Excel belum termuat. Periksa koneksi internet.");
-        return;
-      }
-      const p = state.parsed;
-      if (!p || !p.dailyRows.length) {
-        showToast("Belum ada data laporan untuk diekspor.");
-        return;
-      }
-
-      try {
-        const aoa = [
-          ["REPORT", p.reportTitle],
-          ["TOKO", p.storeInfo],
-          ["PERIODE", p.periodeLabel],
-          ["CETAK", p.tanggalCetak],
-          [],
-          [
-            "Tgl",
-            "SPD", "", "", "",
-            "STD", "",
-            "APC", "",
-            "GM", "",
-            "OOS", "", "", "", "", "", "",
-            "Koreksi SO", "",
-            "DSI OH", "",
-          ],
-          OFFICIAL_COLUMNS.map((c) => c.label),
-          ...p.dailyRows,
-        ];
-
-        if (p.avgRow) aoa.push(p.avgRow);
-        if (p.totalRow) aoa.push(p.totalRow);
-
-        const ws = XLSX.utils.aoa_to_sheet(aoa);
-        const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, ws, "Daily_Perform");
-
-        const fileName = `DAILY_PERFORM_${state.storeId}_${dateObjToDmy(state.dateFrom)}_sd_${dateObjToDmy(state.dateTo)}.xlsx`;
-        XLSX.writeFile(wb, fileName);
-        showToast(`Excel berhasil diunduh: ${fileName}`);
-      } catch (_) {
-        showToast("Gagal membuat file Excel.");
-      }
-    }
-
-    function exportPDF() {
-      if (!state.parsed) {
-        showToast("Belum ada data laporan untuk dicetak.");
-        return;
-      }
-
-      if (state.viewMode === "original") {
-        const frame = $("originalReportFrame");
-        if (frame && frame.contentWindow) {
-          try {
-            frame.contentWindow.focus();
-            frame.contentWindow.print();
-            return;
-          } catch (_) {}
-        }
-      }
-
-      try {
-        window.print();
-      } catch (_) {
-        showToast("Dialog cetak tidak tersedia di mode preview.");
-      }
-    }
-
-    // =========================================================================
-    // INITIALIZATION (DEFAULT: TANGGAL 1 BULAN BERJALAN S/D HARI INI WIB)
-    // =========================================================================
-    (function init() {
-      const today = getWibTodayObj();
-      state.dateFrom = { year: today.year, month: today.month, day: 1 };
-      state.dateTo = { ...today };
-      state.calendarViewYear = today.year;
-      state.calendarViewMonth = today.month;
-      updateDateTriggerLabels();
-
-      const storeInput = $("storeIdInput");
-      if (storeInput) {
-        storeInput.value = "";
-        storeInput.addEventListener("input", () => {
-          storeInput.value = storeInput.value.toUpperCase();
-        });
-      }
-
-      const searchForm = $("searchForm");
-      if (searchForm) {
-        searchForm.addEventListener("submit", handleFetchReport);
-      }
-
-      document.addEventListener("click", (e) => {
-        const calWrap = $("calendarWrapper");
-        if (state.calendarOpen && calWrap && !calWrap.contains(e.target)) {
-          closeCalendarPopup();
-        }
-      });
-
-      document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && state.calendarOpen) {
-          closeCalendarPopup();
-        }
-      });
-    })();
+    initDefaultDates();
   </script>
 </body>
 </html>
